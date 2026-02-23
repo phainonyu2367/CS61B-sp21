@@ -5,7 +5,7 @@ import java.util.Observable;
 
 
 /** The state of a game of 2048.
- *  @author TODO: YOUR NAME HERE
+ *  @author phainonYU2367
  */
 public class Model extends Observable {
     /** Current contents of the board. */
@@ -106,6 +106,83 @@ public class Model extends Observable {
      *    value, then the leading two tiles in the direction of motion merge,
      *    and the trailing tile does not.
      * */
+
+    private int[] getValues(int col){
+        int[] values = new int[this.size()];
+        int size = this.size();
+        for (int row = 0; row < size; row += 1){
+            if (this.board.tile(col,row) != null)
+                values[row] = this.board.tile(col, row).value();
+            else
+                values[row] = -1;
+        }
+        return values;
+    }
+
+    private int[] getPos(int col){
+        /** Helper method that returns an int array that consists all the
+         *  position that the tiles are moving to.
+         */
+        int size = this.size();
+        int[] values = getValues(col);
+
+        int[] pos = new int[size];
+        int count = size - 1;
+
+        for (int i = size - 1; i >= 0; i -= 1){
+            if (values[i] == -1){
+                pos[i] = -1;
+                continue;
+            }else{
+                boolean changed = false;
+                for (int idx = i - 1; idx >= 0; idx -= 1){
+                    if (values[idx] == -1){
+                        pos[idx] = -1;
+                        continue;
+                    }
+                    if (values[idx] != values[i]){
+                        pos[i] = count;
+                        count -= 1;
+                        changed = true;
+                        break;
+                    } else {
+                        this.score += 2*values[i];
+                        pos[idx] = pos[i] = count;
+                        count -= 1;
+                        i = idx;
+                        changed = true;
+                        break;
+                    }
+                }
+                if (!changed){
+                    pos[i] = count;
+                    count -= 1;
+                }
+            }
+        }
+
+        return pos;
+    }
+
+    private boolean tiltMove(int col, int[] pos){
+        /** Helper method that move all the tiles to the correct place
+         *  the array pos has revealed.
+         */
+        boolean changed = false;
+        int size = this.size();
+        for (int i = size - 1; i >= 0; i -= 1){
+            if (pos[i] == -1) continue;
+            else{
+                Tile tile = this.board.tile(col, i);
+                this.board.move(col, pos[i], tile);
+                if (pos[i] != i) {
+                    changed = true;
+                }
+            }
+        }
+        return changed;
+    }
+
     public boolean tilt(Side side) {
         boolean changed;
         changed = false;
@@ -113,6 +190,12 @@ public class Model extends Observable {
         // TODO: Modify this.board (and perhaps this.score) to account
         // for the tilt to the Side SIDE. If the board changed, set the
         // changed local variable to true.
+        this.board.setViewingPerspective(side);
+        for (int col = 0; col < this.size(); col += 1){
+            int[] pos = getPos(col);
+            changed = tiltMove(col, pos) || changed;
+        }
+        this.board.setViewingPerspective(Side.NORTH);
 
         checkGameOver();
         if (changed) {
@@ -138,6 +221,9 @@ public class Model extends Observable {
      * */
     public static boolean emptySpaceExists(Board b) {
         // TODO: Fill in this function.
+        for (Tile tile:b){
+            if (tile == null) return true;
+        }
         return false;
     }
 
@@ -148,6 +234,26 @@ public class Model extends Observable {
      */
     public static boolean maxTileExists(Board b) {
         // TODO: Fill in this function.
+        for (Tile tile : b){
+            if (tile != null && tile.value() == MAX_PIECE) return true;
+        }
+        return false;
+    }
+
+    private static boolean equalCheckHelper(Board b, int value, int row, int col){
+        //** Returns true if the tile value on (row, col) is equal to value */
+        int size = b.size();
+        if (row < 0 || row >= size || col < 0 || col >= size || b.tile(col, row) == null) return false;
+        return b.tile(col, row).value() == value;
+    }
+
+    private static boolean equalChecker(Board board, int row, int col){
+        if (board.tile(col, row) == null) return false;
+        int value = board.tile(col, row).value();
+        int[][] adjacent = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+        for (int[] adj : adjacent){
+            if (equalCheckHelper(board, value, row + adj[0], col + adj[1])) return true;
+        }
         return false;
     }
 
@@ -159,6 +265,13 @@ public class Model extends Observable {
      */
     public static boolean atLeastOneMoveExists(Board b) {
         // TODO: Fill in this function.
+        if (emptySpaceExists(b)) return true;
+        int size = b.size();
+        for (int row = 0; row < size; row += 1){
+            for (int col = 0; col < size; col += 1){
+                if (equalChecker(b, row, col)) return true;
+            }
+        }
         return false;
     }
 
