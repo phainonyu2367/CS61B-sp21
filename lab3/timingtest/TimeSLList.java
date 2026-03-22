@@ -23,6 +23,31 @@ public class TimeSLList {
 
     public static void timeGetLast() {
         // TODO: YOUR CODE HERE
+        SLList<Integer> test = new SLList<Integer>();
+        AList<Double> times = new AList<Double>();
+        AList<Integer> N = new AList<Integer>();
+        AList<Integer> ops = new AList<Integer>();
+        int n = 1000;
+        for (int i = 0; i < 8; i += 1) {
+            N.addLast(n);
+            ops.addLast(10000);
+            n *= 2;
+        }
+
+        int start = 0;
+        for (int i = 0; i < 8; i += 1) {
+            for (int j = start; j < N.get(i); j += 1) {
+                test.addLast(0);
+            }
+            start = N.get(i);
+            Stopwatch sw = new Stopwatch();
+            for (int count = 0; count < 10000; count += 1) {
+                test.getLast();
+            }
+            times.addLast(sw.elapsedTime());
+        }
+
+        printTimingTable(N, times, ops);
     }
 
 }

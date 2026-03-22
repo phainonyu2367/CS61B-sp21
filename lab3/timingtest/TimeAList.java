@@ -23,5 +23,28 @@ public class TimeAList {
 
     public static void timeAListConstruction() {
         // TODO: YOUR CODE HERE
+        AList<Integer> test = new AList<Integer>();
+        AList<Double> times = new AList<Double>();
+        AList<Integer> N = new AList<Integer>();
+        AList<Integer> ops = new AList<Integer>();
+        int n = 1000;
+        for (int i = 0; i < 8; i += 1) {
+            N.addLast(n);
+            ops.addLast(n);
+            n *= 2;
+        }
+        N.addLast(10000000);
+        ops.addLast(10000000);
+        n = 1000;
+        Stopwatch sw = new Stopwatch();
+        for (int i = 1; i <= 100000000; i += 1) {
+            test.addLast(0);
+            if (i == n) {
+                times.addLast(sw.elapsedTime());
+                n *= 2;
+            }
+        }
+        times.addLast(sw.elapsedTime());
+        printTimingTable(N, times, ops);
     }
 }
