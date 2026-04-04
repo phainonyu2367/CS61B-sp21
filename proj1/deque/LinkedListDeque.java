@@ -87,10 +87,12 @@ public class LinkedListDeque<T> implements Iterable<T>{
             cur = senital;
         }
 
+        @Override
         public boolean hasNext() {
             return cur.next != senital;
         }
 
+        @Override
         public T next() {
             cur = cur.next;
             return cur.val;
