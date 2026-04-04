@@ -2,7 +2,7 @@ package deque;
 
 import java.util.Iterator;
 
-public class ArrayDeque<T> implements Iterable<T> {
+public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     private T[] data;
 
     private int size;
@@ -29,6 +29,7 @@ public class ArrayDeque<T> implements Iterable<T> {
         length = len;
     }
 
+    @Override
     public void addFirst(T item) {
         if (size == length) reSize(2 * length);
         data[front] = item;
@@ -36,6 +37,7 @@ public class ArrayDeque<T> implements Iterable<T> {
         size += 1;
     }
 
+    @Override
     public void addLast(T item) {
         if (size == length) reSize(2 * length);
         data[end] = item;
@@ -43,14 +45,17 @@ public class ArrayDeque<T> implements Iterable<T> {
         size += 1;
     }
 
+    @Override
     public boolean isEmpty() {
         return size == 0;
     }
 
+    @Override
     public int size() {
         return size;
     }
 
+    @Override
     public void printDeque() {
         if (isEmpty()) return;
         for (int i = 1; i < size; i++) {
@@ -59,6 +64,7 @@ public class ArrayDeque<T> implements Iterable<T> {
         System.out.print(data[end]);
     }
 
+    @Override
     public T removeFirst() {
         if (isEmpty()) throw new IllegalStateException("Cannot remove in empty deque");
         front += 1;
@@ -67,6 +73,7 @@ public class ArrayDeque<T> implements Iterable<T> {
         return first;
     }
 
+    @Override
     public T removeLast() {
         if (isEmpty()) throw new IllegalStateException("Cannot remove in empty deque");
         end -= 1;
@@ -75,6 +82,7 @@ public class ArrayDeque<T> implements Iterable<T> {
         return last;
     }
 
+    @Override
     public T get(int index) {
         if (isEmpty()) throw new IllegalStateException("Cannot get in empty deque");
         if (index >= size) throw new IndexOutOfBoundsException();
