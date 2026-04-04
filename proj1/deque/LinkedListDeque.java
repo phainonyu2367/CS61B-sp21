@@ -2,7 +2,7 @@ package deque;
 
 import java.util.Iterator;
 
-public class LinkedListDeque<T> implements Iterable<T>{
+public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
 
     private class Node {
         public T val;
@@ -24,26 +24,31 @@ public class LinkedListDeque<T> implements Iterable<T>{
         senital.prev = senital;
     }
 
+    @Override
     public void addFirst(T item) {
         senital.next = new Node(item, senital.next, senital);
         senital.next.next.prev = senital.next;
         size += 1;
     }
 
+    @Override
     public void addLast(T item) {
         senital.prev = new Node(item, senital, senital.prev);
         senital.prev.prev.next = senital.prev;
         size += 1;
     }
 
+    @Override
     public boolean isEmpty() {
         return size == 0;
     }
 
+    @Override
     public int size() {
         return size;
     }
 
+    @Override
     public void printDeque() {
         Node cur = senital.next;
 
@@ -51,11 +56,14 @@ public class LinkedListDeque<T> implements Iterable<T>{
 
         while (cur.next != senital) {
             System.out.print(cur.val + " ");
+            cur = cur.next;
         }
         System.out.print(cur.val);
     }
 
+    @Override
     public T removeLast() {
+        if (size == 0) return null;
         T val = senital.prev.val;
         senital.prev = senital.prev.prev;
         senital.prev.next = senital;
@@ -63,7 +71,9 @@ public class LinkedListDeque<T> implements Iterable<T>{
         return val;
     }
 
+    @Override
     public T removeFirst() {
+        if (size == 0) return null;
         T val = senital.next.val;
         senital.next = senital.next.next;
         senital.next.prev = senital;
@@ -71,6 +81,7 @@ public class LinkedListDeque<T> implements Iterable<T>{
         return val;
     }
 
+    @Override
     public T get(int index) {
         Node cur = senital.next;
         for (int i = 0; i < index; i++) {
