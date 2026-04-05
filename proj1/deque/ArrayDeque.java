@@ -66,7 +66,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public T removeFirst() {
-        if (isEmpty()) throw new IllegalStateException("Cannot remove in empty deque");
+        if (isEmpty()) return null;
         front += 1;
         T first = data[front];
         size -= 1;
@@ -75,7 +75,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public T removeLast() {
-        if (isEmpty()) throw new IllegalStateException("Cannot remove in empty deque");
+        if (isEmpty()) return null;
         end -= 1;
         T last = data[end];
         size -= 1;
