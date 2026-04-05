@@ -3,6 +3,7 @@ package deque;
 import edu.princeton.cs.algs4.StdRandom;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import java.util.Comparator;
 
 /**
  * Created by hug.
@@ -80,5 +81,16 @@ public class DequeTest {
         a.addFirst(0);
         int tmpa = a.removeFirst();
         assertEquals(0, tmpa);
+    }
+
+    @Test
+    public void testMaxArrayDeque() {
+        Comparator<Integer> intComparator = Comparator.naturalOrder();
+
+        MaxArrayDeque<Integer> a = new MaxArrayDeque<Integer>(intComparator);
+
+        for (int i = 0; i < 10; i++) a.addFirst(i);
+        int max = a.max();
+        assertEquals(9, max);
     }
 }
