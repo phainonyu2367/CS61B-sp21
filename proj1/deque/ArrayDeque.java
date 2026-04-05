@@ -33,7 +33,8 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     public void addFirst(T item) {
         if (size == length) reSize(2 * length);
         data[front] = item;
-        front = (front - 1) % length;
+        front -= 1;
+        if (front < 0) front += length;
         size += 1;
     }
 
@@ -77,6 +78,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     public T removeLast() {
         if (isEmpty()) return null;
         end -= 1;
+        if (end < 0) end += length;
         T last = data[end];
         size -= 1;
         return last;

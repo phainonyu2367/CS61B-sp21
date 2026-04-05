@@ -59,4 +59,18 @@ public class DequeTest {
             }
         }
     }
+
+    @Test
+    public void testAddFirst() {
+        ArrayDeque<Integer> a = new ArrayDeque<Integer>();
+        for (int i = 0; i < 10; i++) {
+            a.addFirst(i);
+        }
+
+        int tmpa;
+        for (int i = 0; i < 10; i++) {
+            tmpa = a.removeLast();
+            assertEquals(i, tmpa);
+        }
+    }
 }
