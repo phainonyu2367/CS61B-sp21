@@ -8,6 +8,8 @@ import edu.princeton.cs.algs4.StdRandom;
 public class TestArrayDequeEC {
     @Test
     public void testStudentArrayDeque() {
+        StdRandom.setSeed(1);
+
         ArrayDequeSolution<Integer> a = new ArrayDequeSolution<Integer>();
         StudentArrayDeque<Integer> b = new StudentArrayDeque<Integer>();
 
@@ -46,19 +48,19 @@ public class TestArrayDequeEC {
                     if (a.size() == 0 || b.size() == 0) break;
                     tmpa = a.removeFirst();
                     tmpb = b.removeFirst();
-                    assertEquals(errorMsg + "removeFirst(): " + tmpb, a.size(), b.size());
-                    assertEquals(errorMsg + "removeFirst(): " + tmpb, tmpa, tmpb);
+                    assertEquals(errorMsg + "removeFirst()", a.size(), b.size());
+                    assertEquals(errorMsg + "removeFirst()", tmpa, tmpb);
                     operationList[1] = operationList[0];
-                    operationList[0] = "removeFirst(): " + tmpb;
+                    operationList[0] = "removeFirst()";
                     break;
                 case 3:
                     if (a.size() == 0 || b.size() == 0) break;
                     tmpa = a.removeLast();
                     tmpb = b.removeLast();
-                    assertEquals(errorMsg + "removeLast(): " + tmpb, a.size(), b.size());
-                    assertEquals(errorMsg + "removeLast(): " + tmpb, tmpa, tmpb);
+                    assertEquals(errorMsg + "removeLast()", a.size(), b.size());
+                    assertEquals(errorMsg + "removeLast()", tmpa, tmpb);
                     operationList[1] = operationList[0];
-                    operationList[0] = "removeFirst(): " + tmpb;
+                    operationList[0] = "removeLast()";
                     break;
             }
         }
