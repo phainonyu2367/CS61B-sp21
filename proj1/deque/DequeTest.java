@@ -73,4 +73,12 @@ public class DequeTest {
             assertEquals(i, tmpa);
         }
     }
+
+    @Test
+    public void testAddLast() {
+        ArrayDeque<Integer> a = new ArrayDeque<Integer>();
+        a.addFirst(0);
+        int tmpa = a.removeFirst();
+        assertEquals(0, tmpa);
+    }
 }

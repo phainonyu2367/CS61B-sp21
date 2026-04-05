@@ -68,7 +68,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     @Override
     public T removeFirst() {
         if (isEmpty()) return null;
-        front += 1;
+        front = (front + 1) % length;
         T first = data[front];
         size -= 1;
         return first;
