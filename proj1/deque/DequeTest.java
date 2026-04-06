@@ -95,4 +95,45 @@ public class DequeTest {
         int max = a.max();
         assertEquals(9, max);
     }
+
+    public void testDequeEquals() {
+        ArrayDeque<Integer> L = new ArrayDeque<Integer>();
+        LinkedListDeque<Integer> B = new LinkedListDeque<Integer>();
+        ArrayDeque<Integer> l = new ArrayDeque<Integer>();
+        LinkedListDeque<Integer> b = new LinkedListDeque<Integer>();
+
+        for (int i = 0; i < 10; i++) {
+            l.addLast(i);
+            b.addLast(i);
+        }
+
+        int N = 10;
+        for (int i = 0; i < N; i += 1) {
+            int operationNumber = StdRandom.uniform(0, 4);
+            if (operationNumber == 0) {
+                // addLast
+                int randVal = StdRandom.uniform(0, 100);
+                L.addLast(randVal);
+                B.addLast(randVal);
+            } else if (operationNumber == 1) {
+                // size
+                int size = L.size();
+                int size2 = B.size();
+            } else if (operationNumber == 2 && L.size() > 0) {
+                // removelast
+                int last = L.removeLast();
+                int last2 = B.removeLast();
+            } else if (operationNumber == 3 && L.size() > 0) {
+                // getlast
+                int last = L.removeLast();
+                int last2 = B.removeLast();
+            }
+        }
+
+        assertTrue(l.equals(b));
+        assertTrue(b.equals(l));
+        assertTrue(!B.equals(b));
+        assertTrue(!L.equals(l));
+        assertTrue(B.equals(L));
+    }
 }
