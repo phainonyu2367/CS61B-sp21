@@ -164,4 +164,58 @@ public class DequeTest {
 
         assertEquals(400, L.length());
     }
+
+
+    @Test
+    public void testMaxWithComparator() {
+        // 1. 定义 myComp 类，它实现了 Comparable 接口
+        class myComp<T> implements Comparable<T> {
+            private int value1;
+            private int value2;
+
+            public int getVal() {
+                return value1 * value2;
+            }
+
+            public myComp(int val1, int val2) {
+                value1 = val1;
+                value2 = val2;
+            }
+
+            @Override
+            public int compareTo(Object other) {
+                myComp<Integer> o = (myComp<Integer>) other;
+                // 比较计算值
+                return Integer.compare(this.getVal(), o.getVal());
+            }
+        }
+
+        // 2. 创建一个 Comparator 实例
+        // 这个 Comparator 的 compare 方法与 myComp 的 compareTo 方法逻辑相同
+        Comparator<myComp<Integer>> myComparator = new Comparator<myComp<Integer>>() {
+            @Override
+            public int compare(myComp<Integer> o1, myComp<Integer> o2) {
+                return Integer.compare(o1.getVal(), o2.getVal());
+            }
+        };
+
+        // 3. 在创建 MaxArrayDeque 时传入这个 Comparator
+        MaxArrayDeque<myComp<Integer>> test = new MaxArrayDeque<>(myComparator);
+
+        // 4. 添加元素
+        test.addLast(new myComp<>(1, 2));
+        test.addLast(new myComp<>(3, 2));
+        test.addLast(new myComp<>(4, 2));
+        test.addLast(new myComp<>(1, 5));
+        test.addLast(new myComp<>(2, 2));
+        test.addLast(new myComp<>(4, 5)); // 值为 20
+        test.addLast(new myComp<>(5, 4)); // 值为 20
+
+        // 5. 调用 max() 方法（不带参数，它会使用构造时传入的 Comparator）
+        myComp<Integer> max = test.max(myComparator);
+
+        // 6. 断言
+        // 断言 max 对象的计算值是 20
+        assertSame(test.get(5), max);
+    }
 }
