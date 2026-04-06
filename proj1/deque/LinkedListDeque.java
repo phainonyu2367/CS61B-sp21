@@ -2,16 +2,16 @@ package deque;
 
 import java.util.Iterator;
 
-public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
+public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     private class Node {
-        public T val;
-        public Node next;
-        public Node prev;
-        public Node(T m_val, Node m_next, Node m_prev) {
-            val = m_val;
-            next = m_next;
-            prev = m_prev;
+        private T val;
+        private Node next;
+        private Node prev;
+        Node(T mVal, Node mNext, Node mPrev) {
+            val = mVal;
+            next = mNext;
+            prev = mPrev;
         }
     }
 
@@ -47,7 +47,9 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
     public void printDeque() {
         Node cur = senital.next;
 
-        if (cur == senital) return;
+        if (cur == senital) {
+            return;
+        }
 
         while (cur.next != senital) {
             System.out.print(cur.val + " ");
@@ -58,7 +60,9 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
 
     @Override
     public T removeLast() {
-        if (size == 0) return null;
+        if (size == 0) {
+            return null;
+        }
         T val = senital.prev.val;
         senital.prev = senital.prev.prev;
         senital.prev.next = senital;
@@ -68,7 +72,9 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
 
     @Override
     public T removeFirst() {
-        if (size == 0) return null;
+        if (size == 0) {
+            return null;
+        }
         T val = senital.next.val;
         senital.next = senital.next.next;
         senital.next.prev = senital;
@@ -85,7 +91,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
         return cur.val;
     }
 
-    private class LinkedListDequeIterator implements Iterator<T> {
+    class LinkedListDequeIterator implements Iterator<T> {
 
         private Node cur;
 
@@ -110,28 +116,38 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T>{
         return new LinkedListDequeIterator();
     }
 
-    private T _getRecursiveHelper(int index, Node cur) {
-        if (index == 0) return cur.val;
-        return _getRecursiveHelper(index - 1, cur.next);
+    private T getRecursiveHelper(int index, Node cur) {
+        if (index == 0) {
+            return cur.val;
+        }
+        return getRecursiveHelper(index - 1, cur.next);
     }
 
     public T getRecursive(int index) {
-        return _getRecursiveHelper(index, senital.next);
+        return getRecursiveHelper(index, senital.next);
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == this) return true;
+        if (o == this) {
+            return true;
+        }
 
-        if (!(o instanceof LinkedListDeque)) return false;
+        if (!(o instanceof Deque)) {
+            return false;
+        }
 
-        LinkedListDeque<T> other = (LinkedListDeque<T>) o;
+        Deque<T> other = (Deque<T>) o;
 
-        if (other.size() != size) return false;
+        if (other.size() != size) {
+            return false;
+        }
 
         int idx = 0;
         for (T i: this) {
-            if (!i.equals(other.get(idx))) return false;
+            if (!i.equals(other.get(idx))) {
+                return false;
+            }
             idx += 1;
         }
 

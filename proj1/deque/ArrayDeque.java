@@ -20,7 +20,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     private void reSize(int len) {
         T[] tmp = (T[]) new Object[len];
-        for (int i = 1 ; i <= size; i++) {
+        for (int i = 1; i <= size; i++) {
             tmp[i] = data[(front + i) % length];
         }
         data = tmp;
@@ -31,16 +31,22 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public void addFirst(T item) {
-        if (size == length) reSize(2 * length);
+        if (size == length) {
+            reSize(2 * length);
+        }
         data[front] = item;
         front -= 1;
-        if (front < 0) front += length;
+        if (front < 0) {
+            front += length;
+        }
         size += 1;
     }
 
     @Override
     public void addLast(T item) {
-        if (size == length) reSize(2 * length);
+        if (size == length) {
+            reSize(2 * length);
+        }
         data[end] = item;
         end = (end + 1) % length;
         size += 1;
@@ -53,7 +59,9 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public void printDeque() {
-        if (isEmpty()) return;
+        if (isEmpty()) {
+            return;
+        }
         for (int i = 1; i < size; i++) {
             System.out.print(data[front + i] + " ");
         }
@@ -62,7 +70,9 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public T removeFirst() {
-        if (isEmpty()) return null;
+        if (isEmpty()) {
+            return null;
+        }
         front = (front + 1) % length;
         T first = data[front];
         size -= 1;
@@ -71,9 +81,13 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public T removeLast() {
-        if (isEmpty()) return null;
+        if (isEmpty()) {
+            return null;
+        }
         end -= 1;
-        if (end < 0) end += length;
+        if (end < 0) {
+            end += length;
+        }
         T last = data[end];
         size -= 1;
         return last;
@@ -81,12 +95,16 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public T get(int index) {
-        if (isEmpty()) throw new IllegalStateException("Cannot get in empty deque");
-        if (index >= size) throw new IndexOutOfBoundsException();
+        if (isEmpty()) {
+            return null;
+        }
+        if (index >= size) {
+            return null;
+        }
         return data[(front + 1 + index) % length];
     }
 
-    private class ArrayDequeIterator implements Iterator<T> {
+    class ArrayDequeIterator implements Iterator<T> {
         private int cur;
 
         public ArrayDequeIterator() {
@@ -112,17 +130,25 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
     @Override
     public boolean equals(Object o) {
-        if (o == this) return true;
+        if (o == this) {
+            return true;
+        }
 
-        if (!(o instanceof ArrayDeque)) return false;
+        if (!(o instanceof Deque)) {
+            return false;
+        }
 
-        ArrayDeque<T> other = (ArrayDeque<T>) o;
+        Deque<T> other = (Deque<T>) o;
 
-        if (other.size() != size) return false;
+        if (other.size() != size) {
+            return false;
+        }
 
         int idx = 0;
         for (T i: this) {
-            if (!i.equals(other.get(idx))) return false;
+            if (!i.equals(other.get(idx))) {
+                return false;
+            }
             idx += 1;
         }
 

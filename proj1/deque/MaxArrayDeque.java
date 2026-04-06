@@ -12,19 +12,27 @@ public class MaxArrayDeque<T> extends ArrayDeque<T> {
     }
 
     public T max() {
-        if (isEmpty()) return null;
+        if (isEmpty()) {
+            return null;
+        }
         T m = this.get(0);
         for (T i: this) {
-            if (comp.compare(i, m) > 0) m = i;
+            if (comp.compare(i, m) > 0) {
+                m = i;
+            }
         }
         return m;
     }
 
     public T max(Comparator<T> c) {
-        if (isEmpty()) return null;
+        if (isEmpty()) {
+            return null;
+        }
         T m = this.get(0);
         for (T i: this) {
-            if (c.compare(i, m) > 0) m = i;
+            if (c.compare(i, m) > 0) {
+                m = i;
+            }
         }
         return m;
     }

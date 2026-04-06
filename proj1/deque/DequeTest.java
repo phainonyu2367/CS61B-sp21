@@ -89,7 +89,9 @@ public class DequeTest {
 
         MaxArrayDeque<Integer> a = new MaxArrayDeque<Integer>(intComparator);
 
-        for (int i = 0; i < 10; i++) a.addFirst(i);
+        for (int i = 0; i < 10; i++) {
+            a.addFirst(i);
+        }
         int max = a.max();
         assertEquals(9, max);
     }
