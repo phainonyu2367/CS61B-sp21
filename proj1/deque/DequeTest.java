@@ -147,4 +147,21 @@ public class DequeTest {
         B.addLast(0);
         assertTrue(!L.equals(B));
     }
+
+    @Test
+    public void testMemoryManagement() {
+        ArrayDeque<Integer> L = new ArrayDeque<Integer>();
+
+        for (int i = 0; i < 1000; i++) {
+            L.addLast(i);
+        }
+
+        assertEquals(1600, L.length());
+
+        for (int i = 0; i < 800; i++) {
+            L.removeLast();
+        }
+
+        assertEquals(400, L.length());
+    }
 }
