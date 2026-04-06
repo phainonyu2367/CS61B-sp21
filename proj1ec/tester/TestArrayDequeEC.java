@@ -17,32 +17,27 @@ public class TestArrayDequeEC {
         int testOption = 0;
         int tmpa, tmpb;
 
-        String[] operationList = new String[2];
+        String errorMsg = "";
 
         assertEquals(a.size(), b.size());
         assertEquals(a.isEmpty(), b.isEmpty());
 
-        String errorMsg;
-
         for (int i = 0; i < testRound; i++) {
             testOption = StdRandom.uniform(0, 4);
-            errorMsg = operationList[0] + "\n" +operationList[1] + "\n";
             switch (testOption) {
                 case 0:
                     a.addFirst(i);
                     b.addFirst(i);
                     assertEquals(errorMsg + "addFirst(" + i + ")", a.size(), b.size());
                     assertEquals(errorMsg + "addFirst(" + i + ")", a.getFirst(), b.get(0));
-                    operationList[1] = operationList[0];
-                    operationList[0] = "addFirst(" + i + ")";
+                    errorMsg = errorMsg + "addFirst(" + i + ")" + "\n";
                     break;
                 case 1:
                     a.addLast(i);
                     b.addLast(i);
                     assertEquals(errorMsg + "addLast(" + i + ")", a.size(), b.size());
                     assertEquals(errorMsg + "addLast(" + i + ")", a.getLast(), b.get(b.size() - 1));
-                    operationList[1] = operationList[0];
-                    operationList[0] = "addLast(" + i + ")";
+                    errorMsg = errorMsg + "addLast(" + i + ")" + "\n";
                     break;
                 case 2:
                     if (a.size() == 0 || b.size() == 0) break;
@@ -50,8 +45,7 @@ public class TestArrayDequeEC {
                     tmpb = b.removeFirst();
                     assertEquals(errorMsg + "removeFirst()", a.size(), b.size());
                     assertEquals(errorMsg + "removeFirst()", tmpa, tmpb);
-                    operationList[1] = operationList[0];
-                    operationList[0] = "removeFirst()";
+                    errorMsg = errorMsg + "removeFirst()" + "\n";
                     break;
                 case 3:
                     if (a.size() == 0 || b.size() == 0) break;
@@ -59,8 +53,7 @@ public class TestArrayDequeEC {
                     tmpb = b.removeLast();
                     assertEquals(errorMsg + "removeLast()", a.size(), b.size());
                     assertEquals(errorMsg + "removeLast()", tmpa, tmpb);
-                    operationList[1] = operationList[0];
-                    operationList[0] = "removeLast()";
+                    errorMsg = errorMsg + "removeLast()" + "\n";
                     break;
             }
         }
