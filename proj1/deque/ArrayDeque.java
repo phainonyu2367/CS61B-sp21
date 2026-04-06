@@ -63,9 +63,9 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
             return;
         }
         for (int i = 1; i < size; i++) {
-            System.out.print(data[front + i] + " ");
+            System.out.print(data[(front + i) % length] + " ");
         }
-        System.out.print(data[end]);
+        System.out.print(data[end - 1]);
     }
 
     @Override
