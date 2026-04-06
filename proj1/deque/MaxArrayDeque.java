@@ -15,9 +15,9 @@ public class MaxArrayDeque<T> extends ArrayDeque<T> {
         if (isEmpty()) {
             return null;
         }
-        T m = this.get(0);
+        T m = null;
         for (T i: this) {
-            if (comp.compare(i, m) > 0) {
+            if (m == null || comp.compare(i, m) > 0) {
                 m = i;
             }
         }
@@ -28,9 +28,9 @@ public class MaxArrayDeque<T> extends ArrayDeque<T> {
         if (isEmpty()) {
             return null;
         }
-        T m = this.get(0);
+        T m = null;
         for (T i: this) {
-            if (c.compare(i, m) > 0) {
+            if (m == null || c.compare(i, m) > 0) {
                 m = i;
             }
         }

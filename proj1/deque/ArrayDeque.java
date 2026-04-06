@@ -11,7 +11,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     private int length;
 
     public ArrayDeque() {
-        length = 100;
+        length = 8;
         data = (T[]) new Object[length];
         front = 0;
         end = 1;
@@ -152,7 +152,12 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
 
         int idx = 0;
         for (T i: this) {
-            if (!i.equals(other.get(idx))) {
+            T otherItem = other.get(idx);
+            if (i == null) {
+                if (otherItem != null) {
+                    return false;
+                }
+            } else if (!i.equals(otherItem)) {
                 return false;
             }
             idx += 1;
