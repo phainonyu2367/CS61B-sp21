@@ -96,7 +96,8 @@ public class DequeTest {
         assertEquals(9, max);
     }
 
-    public void testDequeEquals() {
+    @Test
+    public void testDequeEquals1() {
         ArrayDeque<Integer> L = new ArrayDeque<Integer>();
         LinkedListDeque<Integer> B = new LinkedListDeque<Integer>();
         ArrayDeque<Integer> l = new ArrayDeque<Integer>();
@@ -135,5 +136,15 @@ public class DequeTest {
         assertTrue(!B.equals(b));
         assertTrue(!L.equals(l));
         assertTrue(B.equals(L));
+    }
+
+    @Test
+    public void testDequeEquals2() {
+        ArrayDeque<Integer> L = new ArrayDeque<Integer>();
+        LinkedListDeque<Integer> B = new LinkedListDeque<Integer>();
+
+        assertTrue(L.equals(B));
+        B.addLast(0);
+        assertTrue(!L.equals(B));
     }
 }
