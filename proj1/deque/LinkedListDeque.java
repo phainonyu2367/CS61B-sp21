@@ -95,7 +95,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
         private Node cur;
 
-        public LinkedListDequeIterator() {
+        LinkedListDequeIterator() {
             cur = senital;
         }
 

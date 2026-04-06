@@ -29,10 +29,6 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
         length = len;
     }
 
-    public int length() {
-        return length;
-    }
-
     @Override
     public void addFirst(T item) {
         if (size == length) {
@@ -117,7 +113,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     class ArrayDequeIterator implements Iterator<T> {
         private int cur;
 
-        public ArrayDequeIterator() {
+        ArrayDequeIterator() {
             cur = front;
         }
 
