@@ -148,7 +148,6 @@ public class DequeTest {
         assertTrue(!L.equals(B));
     }
 
-
     @Test
     public void testMaxWithComparator() {
         // 1. 定义 myComp 类，它实现了 Comparable 接口
