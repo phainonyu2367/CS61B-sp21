@@ -36,7 +36,7 @@ public class CapersRepository {
         File capers, dogs, story;
         capers = CAPERS_FOLDER;
         dogs = join(CAPERS_FOLDER, "dogs");
-        story = join(CAPERS_FOLDER, "story.txt");
+        story = join(CAPERS_FOLDER, "story");
         if (!capers.exists()) {
             capers.mkdir();
         }
@@ -59,8 +59,9 @@ public class CapersRepository {
      * @param text String of the text to be appended to the story
      */
     public static void writeStory(String text) {
-        File story = join(CAPERS_FOLDER, "story.txt");
-        writeContents(story, text);
+        File story = join(CAPERS_FOLDER, "story");
+        writeContents(story, readContentsAsString(story) + text + "\n");
+        System.out.print(readContentsAsString(story));
     }
 
     /**
@@ -69,7 +70,9 @@ public class CapersRepository {
      * Also prints out the dog's information using toString().
      */
     public static void makeDog(String name, String breed, int age) {
-        // TODO
+        Dog dog = new Dog(name, breed, age);
+        dog.saveDog();
+        System.out.println(dog.toString());
     }
 
     /**
@@ -79,6 +82,7 @@ public class CapersRepository {
      * @param name String name of the Dog whose birthday we're celebrating.
      */
     public static void celebrateBirthday(String name) {
-        // TODO
+        Dog dog = Dog.fromFile(name);
+        dog.haveBirthday();
     }
 }
