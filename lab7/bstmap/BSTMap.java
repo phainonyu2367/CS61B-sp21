@@ -33,7 +33,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         public void rotateLeft() {
             assert right != null;
-            if (key.compareTo(parent.key) > 0) {
+            if (this == parent.right) {
                 right.parent = parent;
                 parent.right = right;
             } else {
@@ -48,7 +48,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         public void rotateRight() {
             assert left != null;
-            if (key.compareTo(parent.key) > 0) {
+            if (this == parent.right) {
                 left.parent = parent;
                 parent.right = right;
             } else {
@@ -112,8 +112,47 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     // TODO: the logic of contains and get are the same to ordinary BST, only need to fix put
     @Override
     public void put(K key, V value) {
+        if (size == 0) {
+            root = new Node(key, value, null, null, false, null);
+            size += 1;
+            return;
+        }
+
         Node cur = root;
 
+        while (true) {
+            if (cur.key.equals(key)) {
+                cur.value = value;
+                break;
+            }
+
+            if (key.compareTo(cur.key) > 0) {
+                if (cur.right == null) {
+                    size += 1;
+                    cur.right = new Node(key, value, null, null, true, cur);
+                }
+                cur = cur.right;
+            } else {
+                if (cur.left == null) {
+                    size += 1;
+                    cur.left = new Node(key, value, null, null, true, cur);
+                }
+                cur = cur.left;
+            }
+        }
+
+        // three tree validation check and maintain
+        if (cur.parent.right == cur) {
+            cur.parent.rotateLeft();
+        }
+
+        if (cur.redLinked && cur.parent.redLinked) {
+            cur.parent.parent.rotateRight();
+        }
+
+        if (cur.redLinked && cur.parent.right.redLinked) {
+            cur.parent.flip();
+        }
     }
 
     @Override
