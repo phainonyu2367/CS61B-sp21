@@ -33,6 +33,19 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         public void rotateLeft() {
             assert right != null;
+            if (parent == null) {
+                parent = right;
+                right = right.left;
+                parent.left = this;
+                if (right != null) {
+                    right.parent = this;
+                }
+                parent.parent = null;
+                root = parent;
+                parent.redLinked = false;
+                return;
+            }
+
             if (this == parent.right) {
                 right.parent = parent;
                 parent.right = right;
@@ -48,6 +61,19 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         public void rotateRight() {
             assert left != null;
+            if (parent == null) {
+                parent = left;
+                left = left.right;
+                parent.right = this;
+                if (left != null) {
+                    left.parent = this;
+                }
+                parent.parent = null;
+                root = parent;
+                parent.redLinked = false;
+                return;
+            }
+
             if (this == parent.right) {
                 left.parent = parent;
                 parent.right = right;
@@ -146,11 +172,11 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
             cur.parent.rotateLeft();
         }
 
-        if (cur.redLinked && cur.parent.redLinked) {
+        if (cur.redLinked && cur.parent != null && cur.parent.redLinked) {
             cur.parent.parent.rotateRight();
         }
 
-        if (cur.redLinked && cur.parent.right.redLinked) {
+        if (cur.redLinked && cur.parent != null && cur.parent.right != null && cur.parent.right.redLinked) {
             cur.parent.flip();
         }
     }
@@ -161,6 +187,14 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         while (cur != null) {
             if (key.equals(cur.key)) {
                 return cur.value;
+            }
+
+            if (cur.left != null && cur.left.redLinked && cur.left.key.equals(key)) {
+                return cur.left.value;
+            }
+
+            if (cur.right != null && cur.right.redLinked && cur.right.key.equals(key)) {
+                return cur.right.value;
             }
 
             if (key.compareTo(cur.key) > 0) {
