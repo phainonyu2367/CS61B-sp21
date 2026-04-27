@@ -5,15 +5,60 @@ import java.util.Set;
 
 public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     private class Node {
+        boolean redLinked;
         K key;
         V value;
         Node left;
         Node right;
-        Node(K k, V v, Node l, Node r) {
+        Node parent;
+
+        Node(K k, V v, Node l, Node r, boolean red, Node p) {
             key = k;
             value = v;
             left = l;
             right = r;
+            redLinked = red;
+            parent = p;
+        }
+
+        public void flip() {
+            redLinked = !redLinked;
+            if (left != null) {
+                left.redLinked = !left.redLinked;
+            }
+            if (right != null) {
+                right.redLinked = !right.redLinked;
+            }
+        }
+
+        public void rotateLeft() {
+            assert right != null;
+            if (key.compareTo(parent.key) > 0) {
+                right.parent = parent;
+                parent.right = right;
+            } else {
+                right.parent = parent;
+                parent.left = right;
+            }
+            right.left = this;
+            parent = right;
+            right = right.left;
+            right.parent = this;
+        }
+
+        public void rotateRight() {
+            assert left != null;
+            if (key.compareTo(parent.key) > 0) {
+                left.parent = parent;
+                parent.right = right;
+            } else {
+                left.parent = parent;
+                parent.left = right;
+            }
+            left.right = this;
+            parent = left;
+            left = left.right;
+            left.parent = this;
         }
     }
 
@@ -64,36 +109,11 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         return size;
     }
 
+    // TODO: the logic of contains and get are the same to ordinary BST, only need to fix put
     @Override
     public void put(K key, V value) {
-        if (size == 0) {
-            root = new Node(key, value, null, null);
-            size += 1;
-            return;
-        }
-
         Node cur = root;
 
-        while (true) {
-            if (cur.key.equals(key)) {
-                cur.value = value;
-                return;
-            }
-
-            if (key.compareTo(cur.key) > 0) {
-                if (cur.right == null) {
-                    size += 1;
-                    cur.right = new Node(key, value, null, null);
-                }
-                cur = cur.right;
-            } else {
-                if (cur.left == null) {
-                    size += 1;
-                    cur.left = new Node(key, value, null, null);
-                }
-                cur = cur.left;
-            }
-        }
     }
 
     @Override
