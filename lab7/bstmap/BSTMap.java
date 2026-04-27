@@ -3,7 +3,7 @@ package bstmap;
 import java.util.Iterator;
 import java.util.Set;
 
-public class BSTMap<K, V> implements Map61B<K, V> {
+public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     private class Node {
         K key;
         V value;
@@ -38,6 +38,7 @@ public class BSTMap<K, V> implements Map61B<K, V> {
     @Override
     public void clear() {
         clearHelper(root);
+        root = null;
         size = 0;
     }
 
@@ -65,7 +66,14 @@ public class BSTMap<K, V> implements Map61B<K, V> {
 
     @Override
     public void put(K key, V value) {
+        if (size == 0) {
+            root = new Node(key, value, null, null);
+            size += 1;
+            return;
+        }
+
         Node cur = root;
+
         while (true) {
             if (cur.key.equals(key)) {
                 cur.value = value;
@@ -74,17 +82,18 @@ public class BSTMap<K, V> implements Map61B<K, V> {
 
             if (key.compareTo(cur.key) > 0) {
                 if (cur.right == null) {
+                    size += 1;
                     cur.right = new Node(key, value, null, null);
                 }
                 cur = cur.right;
             } else {
                 if (cur.left == null) {
+                    size += 1;
                     cur.left = new Node(key, value, null, null);
                 }
                 cur = cur.left;
             }
         }
-        size += 1;
     }
 
     @Override
