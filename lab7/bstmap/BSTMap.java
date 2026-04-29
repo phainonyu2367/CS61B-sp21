@@ -211,6 +211,19 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         }
     }
 
+    private void printHelper(Node node) {
+        if (node == null) {
+            return;
+        }
+        printHelper(node.left);
+        System.out.print(node.value.toString() + ' ');
+        printHelper(node.right);
+    }
+
+    public void printInOrder() {
+        printHelper(root);
+    }
+
     @Override
     public V remove(K key, V value) {
         throw new UnsupportedOperationException();
