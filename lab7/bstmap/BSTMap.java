@@ -20,6 +20,23 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         }
     }
 
+    private Node getNode(K key) {
+        Node cur = root;
+        while (cur != null) {
+            if (key.equals(cur.key)) {
+                return cur;
+            }
+
+            if (key.compareTo(cur.key) > 0) {
+                cur = cur.right;
+            } else {
+                cur = cur.left;
+            }
+        }
+
+        return null;
+    }
+
     private Node rotateLeft(Node n) {
         Node parent = n.parent;
         Node right = n.right;
@@ -97,19 +114,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
     @Override
     public boolean containsKey(K key) {
-        Node cur = root;
-        while (cur != null) {
-            if (key.equals(cur.key)) {
-                return true;
-            }
-
-            if (key.compareTo(cur.key) > 0) {
-                cur = cur.right;
-            } else {
-                cur = cur.left;
-            }
-        }
-        return false;
+        return getNode(key) != null;
     }
 
     @Override
@@ -198,19 +203,12 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
     @Override
     public V get(K key) {
-        Node cur = root;
-        while (cur != null) {
-            if (key.equals(cur.key)) {
-                return cur.value;
-            }
-
-            if (key.compareTo(cur.key) > 0) {
-                cur = cur.right;
-            } else {
-                cur = cur.left;
-            }
+        Node node = getNode(key);
+        if (node != null) {
+            return node.value;
+        } else {
+            return null;
         }
-        return null;
     }
 
     @Override
