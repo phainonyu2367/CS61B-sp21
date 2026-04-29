@@ -252,6 +252,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
             public void push(T node) {
                 cur.next = new StackNode(node, null, cur);
+                cur = cur.next;
                 size += 1;
             }
 
@@ -262,6 +263,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
                 cur = cur.prev;
                 T node = cur.next.value;
                 cur.next = null;
+                size -= 1;
                 return node;
             }
 
@@ -282,7 +284,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         @Override
         public boolean hasNext() {
-            return nodeStack.isEmpty();
+            return !nodeStack.isEmpty();
         }
 
         @Override
