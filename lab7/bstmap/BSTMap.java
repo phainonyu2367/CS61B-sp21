@@ -2,6 +2,7 @@ package bstmap;
 
 import java.util.Iterator;
 import java.util.Set;
+import java.util.Stack;
 
 public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     private class Node {
@@ -227,8 +228,89 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         throw new UnsupportedOperationException();
     }
 
+    private class BSTMapIterator implements Iterator<K> {
+
+        private class MyStack<T> {
+            private class StackNode {
+                T value;
+                StackNode next;
+                StackNode prev;
+                StackNode(T v, StackNode n, StackNode p) {
+                    value = v;
+                    next = n;
+                    prev = p;
+                }
+            }
+
+            private int size;
+            private StackNode cur;
+
+            MyStack() {
+                size = 0;
+                cur = new StackNode(null, null, null);
+            }
+
+            public void push(T node) {
+                cur.next = new StackNode(node, null, cur);
+                size += 1;
+            }
+
+            public T pop() {
+                if (size == 0) {
+                    return null;
+                }
+                cur = cur.prev;
+                T node = cur.next.value;
+                cur.next = null;
+                return node;
+            }
+
+            public boolean isEmpty() {
+                return size == 0;
+            }
+        }
+
+        private MyStack<Node> nodeStack;
+        private MyStack<Boolean> visited;
+
+        public BSTMapIterator() {
+            nodeStack = new MyStack<Node>();
+            visited = new MyStack<Boolean>();
+            nodeStack.push(root);
+            visited.push(false);
+        }
+
+        @Override
+        public boolean hasNext() {
+            return nodeStack.isEmpty();
+        }
+
+        @Override
+        public K next() {
+            while (true) {
+                Node cur = nodeStack.pop();
+                boolean visit = visited.pop();
+
+                if (!visit) {
+                    nodeStack.push(cur);
+                    visited.push(true);
+                    if (cur.left != null) {
+                        nodeStack.push(cur.left);
+                        visited.push(false);
+                    }
+                } else {
+                    if (cur.right != null) {
+                        nodeStack.push(cur.right);
+                        visited.push(false);
+                    }
+                    return cur.key;
+                }
+            }
+        }
+    }
+
     @Override
     public Iterator<K> iterator() {
-        throw new UnsupportedOperationException();
+        return new BSTMapIterator();
     }
 }
