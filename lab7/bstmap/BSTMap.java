@@ -5,95 +5,76 @@ import java.util.Set;
 
 public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     private class Node {
-        boolean redLinked;
         K key;
         V value;
         Node left;
         Node right;
         Node parent;
+        boolean red;
 
-        Node(K k, V v, Node l, Node r, boolean red, Node p) {
+        Node(K k, V v, Node l, Node r, Node p, boolean m_r) {
             key = k;
             value = v;
             left = l;
             right = r;
-            redLinked = red;
             parent = p;
-        }
-
-        public void flip() {
-            redLinked = !redLinked;
-            if (left != null) {
-                left.redLinked = !left.redLinked;
-            }
-            if (right != null) {
-                right.redLinked = !right.redLinked;
-            }
-        }
-
-        public void rotateLeft() {
-            assert right != null;
-            if (parent == null) {
-                parent = right;
-                right = right.left;
-                parent.left = this;
-                if (right != null) {
-                    right.parent = this;
-                }
-                parent.parent = null;
-                root = parent;
-                parent.redLinked = false;
-                return;
-            }
-
-            if (this == parent.right) {
-                right.parent = parent;
-                parent.right = right;
-            } else {
-                right.parent = parent;
-                parent.left = right;
-            }
-            right.left = this;
-            parent = right;
-            right = right.left;
-            right.parent = this;
-        }
-
-        public void rotateRight() {
-            assert left != null;
-            if (parent == null) {
-                parent = left;
-                left = left.right;
-                parent.right = this;
-                if (left != null) {
-                    left.parent = this;
-                }
-                parent.parent = null;
-                root = parent;
-                parent.redLinked = false;
-                return;
-            }
-
-            if (this == parent.right) {
-                left.parent = parent;
-                parent.right = right;
-            } else {
-                left.parent = parent;
-                parent.left = right;
-            }
-            left.right = this;
-            parent = left;
-            left = left.right;
-            left.parent = this;
+            red = m_r;
         }
     }
 
-    Node root;
-    int size = 0;
+    private void rotateLeft(Node n) {
+        Node parent = n.parent;
+        Node right = n.right;
+        assert (n.right != null);
+        if (parent != null) {
+            right.parent = parent;
+            if (parent.right == n){
+                parent.right = right;
+            } else {
+                parent.left = right;
+            }
+        } else {
+            root = right;
+            right.parent = null;
+        }
+        n.parent = right;
+        n.right = right.left;
+        right.left = n;
+        if (n.right != null) {
+            n.right.parent = n;
+        }
+    }
 
-    BSTMap() {
-        root = null;
+    private void rotateRight(Node n) {
+        Node parent = n.parent;
+        Node left = n.left;
+        assert left != null;
+        if (parent != null) {
+            left.parent = parent;
+            if (parent.right == n) {
+                parent.right = left;
+            } else {
+                parent.left = left;
+            }
+        } else {
+            root = left;
+            left.parent = null;
+        }
+
+        n.parent = left;
+        n.left = left.right;
+        left.right = n;
+        if (n.left != null) {
+            n.left.parent = n;
+        }
+    }
+
+    private Node root;
+    private int size;
+
+    public BSTMap() {
         size = 0;
+        root = null;
     }
 
     private void clearHelper(Node cur) {
@@ -104,13 +85,14 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         clearHelper(cur.right);
         cur.left = null;
         cur.right = null;
+        cur.parent = null;
     }
 
     @Override
     public void clear() {
         clearHelper(root);
-        root = null;
         size = 0;
+        root = null;
     }
 
     @Override
@@ -135,50 +117,8 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         return size;
     }
 
-    // TODO: the logic of contains and get are the same to ordinary BST, only need to fix put
     @Override
     public void put(K key, V value) {
-        if (size == 0) {
-            root = new Node(key, value, null, null, false, null);
-            size += 1;
-            return;
-        }
-
-        Node cur = root;
-
-        while (true) {
-            if (cur.key.equals(key)) {
-                cur.value = value;
-                break;
-            }
-
-            if (key.compareTo(cur.key) > 0) {
-                if (cur.right == null) {
-                    size += 1;
-                    cur.right = new Node(key, value, null, null, true, cur);
-                }
-                cur = cur.right;
-            } else {
-                if (cur.left == null) {
-                    size += 1;
-                    cur.left = new Node(key, value, null, null, true, cur);
-                }
-                cur = cur.left;
-            }
-        }
-
-        // three tree validation check and maintain
-        if (cur.parent.right == cur) {
-            cur.parent.rotateLeft();
-        }
-
-        if (cur.redLinked && cur.parent != null && cur.parent.redLinked) {
-            cur.parent.parent.rotateRight();
-        }
-
-        if (cur.redLinked && cur.parent != null && cur.parent.right != null && cur.parent.right.redLinked) {
-            cur.parent.flip();
-        }
     }
 
     @Override
@@ -187,14 +127,6 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         while (cur != null) {
             if (key.equals(cur.key)) {
                 return cur.value;
-            }
-
-            if (cur.left != null && cur.left.redLinked && cur.left.key.equals(key)) {
-                return cur.left.value;
-            }
-
-            if (cur.right != null && cur.right.redLinked && cur.right.key.equals(key)) {
-                return cur.right.value;
             }
 
             if (key.compareTo(cur.key) > 0) {
@@ -206,32 +138,22 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         return null;
     }
 
-    private void printInOrderHelper(Node cur) {
-        if (cur == null) {
-            return;
-        }
-        printInOrderHelper(cur.left);
-        System.out.print(cur.value.toString() + ' ');
-        printInOrderHelper(cur.right);
-    }
-
-    public void printInOrder() {
-        printInOrderHelper(root);
-    }
-
     @Override
     public V remove(K key, V value) {
         throw new UnsupportedOperationException();
     }
 
+    @Override
     public V remove(K key) {
         throw new UnsupportedOperationException();
     }
 
+    @Override
     public Set<K> keySet() {
         throw new UnsupportedOperationException();
     }
 
+    @Override
     public Iterator<K> iterator() {
         throw new UnsupportedOperationException();
     }
