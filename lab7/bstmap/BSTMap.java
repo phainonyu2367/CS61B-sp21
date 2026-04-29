@@ -19,7 +19,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         }
     }
 
-    private void rotateLeft(Node n) {
+    private Node rotateLeft(Node n) {
         Node parent = n.parent;
         Node right = n.right;
         assert (n.right != null);
@@ -40,9 +40,10 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         if (n.right != null) {
             n.right.parent = n;
         }
+        return right;
     }
 
-    private void rotateRight(Node n) {
+    private Node rotateRight(Node n) {
         Node parent = n.parent;
         Node left = n.left;
         assert left != null;
@@ -64,6 +65,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         if (n.left != null) {
             n.left.parent = n;
         }
+        return left;
     }
 
     private Node root;
@@ -132,16 +134,13 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
             }
 
             if (!isRed(cur.left) && isRed(cur.right)) {
-                rotateLeft(cur);
-                cur.parent.red = cur.red;
-                cur.red = true;
-                cur = cur.parent.parent;
-                continue;
+                cur = rotateLeft(cur);
+                cur.red = cur.left.red;
+                cur.left.red = true;
             }
 
             if (isRed(cur.left) && isRed(cur.left.left)) {
-                rotateRight(cur);
-                cur = cur.parent;
+                cur = rotateRight(cur);
                 cur.left.red = true;
                 cur.red = cur.right.red;
                 cur.right.red = true;
@@ -150,8 +149,6 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
             if (isRed(cur.left) && isRed(cur.right)) {
                 flip(cur);
-                cur = cur.parent;
-                continue;
             }
 
             cur = cur.parent;
@@ -164,7 +161,9 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         boolean newNode = false;
         if (size == 0) { // special handle for empty RB-Tree cases.
             root = new Node(key, null, false);
-            size += 1;
+            root.value = value;
+            size = 1;
+            return;
         }
 
         Node cur = root;
@@ -191,9 +190,9 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         if (newNode) {
             size += 1;
+            treeMaintain(cur);
+            root.red = false;
         }
-        treeMaintain(cur);
-        root.red = false;
     }
 
     @Override
