@@ -12,11 +12,8 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         Node parent;
         boolean red;
 
-        Node(K k, V v, Node l, Node r, Node p, boolean m_r) {
+        Node(K k, Node p, boolean m_r) {
             key = k;
-            value = v;
-            left = l;
-            right = r;
             parent = p;
             red = m_r;
         }
@@ -117,8 +114,74 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         return size;
     }
 
+    private void flip(Node cur) {
+        if (cur.parent != null) {
+            cur.parent.red = !cur.parent.red;
+        }
+        cur.left.red = !cur.right.red;
+        cur.right.red = !cur.right.red;
+    }
+
+    private void treeMaintain(Node cur) {
+        while (cur != null) {
+            if (cur.left == null && cur.right == null) {
+                cur = cur.parent;
+                continue;
+            }
+
+            if (cur.left == null && cur.right.red) {
+                rotateLeft(cur);
+                cur.parent.red = cur.red;
+                cur.red = true;
+                cur = cur.parent.parent;
+                continue;
+            }
+
+            if (cur.left != null && cur.left.red && cur.left.left != null && cur.left.red) {
+                rotateRight(cur);
+                cur = cur.parent;
+                continue;
+            }
+
+            if (cur.left != null && cur.left.red && cur.right != null && cur.right.red) {
+                flip(cur);
+                cur = cur.parent;
+                continue;
+            }
+
+            cur = cur.parent;
+        }
+    }
+
+
     @Override
     public void put(K key, V value) {
+        if (size == 0) { // special handle for empty RB-Tree cases.
+            root = new Node(key, null, false);
+        }
+
+        Node cur = root;
+        while (true) {
+            if (key.equals(cur.key)) {
+                cur.value = value;
+                break;
+            }
+
+            if (key.compareTo(cur.key) > 0) {
+                if (cur.right == null) {
+                    cur.right = new Node(key, cur, true);
+                }
+                cur = cur.right;
+            } else {
+                if (cur.left == null) {
+                    cur.left = new Node(key, cur, true);
+                }
+                cur = cur.left;
+            }
+        } // when the loop ends, the cur object is always the newly added node
+
+        size += 1;
+        treeMaintain(cur);
     }
 
     @Override
