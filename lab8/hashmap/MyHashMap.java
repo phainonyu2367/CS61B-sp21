@@ -133,6 +133,20 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         keySet.clear();
     }
 
+    private void resize(int newSize) {
+        Collection<Node>[] newCollection = createTable(newSize);
+        for (int i = 0; i < newSize; i += 1) {
+            newCollection[i] = createBucket();
+        }
+        for (int i = 0; i < size; i += 1) {
+            for (Node n: buckets[i]) {
+                newCollection[floorMod(n.key.hashCode(), newSize)].add(n);
+            }
+        }
+        buckets = newCollection;
+        size = newSize;
+    }
+
     @Override
     public boolean containsKey(K key) {
         return keySet.contains(key);
@@ -162,19 +176,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         if (!keySet.contains(key)) {
             keySet.add(key);
             if ((double) (mapSize + 1) / size >= loadFactor) {
-                Collection<Node>[] newCollection = createTable(2 * size);
-                for (int i = 0; i < 2 * size; i += 1) {
-                    newCollection[i] = createBucket();
-                }
-
-                for (int i = 0; i < size; i += 1) {
-                    for (Node n : buckets[i]) {
-                        newCollection[floorMod(n.key.hashCode(), 2 * size)].add(n);
-                    }
-                }
-
-                buckets = newCollection;
-                size *= 2;
+                resize(2 * size);
             }
             Node n = new Node(key, value);
             int idx = floorMod(key.hashCode(), size);
@@ -201,6 +203,11 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         return keySet.iterator();
     }
 
+    private int min(int a, int b) {
+        return a >= b? b: a;
+    }
+
+
     @Override
     public V remove(K key) {
         if (!keySet.contains(key)) {
@@ -208,8 +215,12 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         } else {
             for (Node n: buckets[floorMod(key.hashCode(), size)]) {
                 if (key.equals(n.key)) {
+                    if (mapSize - 1 < min(size / 4, 16)) {
+                        resize(size / 2);
+                    }
                     V value = n.value;
                     keySet.remove(key);
+                    mapSize -= 1;
                     buckets[floorMod(key.hashCode(), size)].remove(n);
                     return value;
                 }
@@ -226,8 +237,12 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
             for (Node n: buckets[floorMod(key.hashCode(), size)]) {
                 if (key.equals(n.key)) {
                     if (n.value.equals(value)) {
+                        if (mapSize - 1 < min(size / 4, 16)) {
+                            resize(size / 2);
+                        }
                         keySet.remove(key);
                         buckets[floorMod(key.hashCode(), size)].remove(n);
+                        mapSize -= 1;
                         return value;
                     }
                 }
