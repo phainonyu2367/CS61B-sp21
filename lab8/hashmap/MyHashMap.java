@@ -1,6 +1,6 @@
 package hashmap;
 
-import java.util.Collection;
+import java.util.*;
 
 /**
  *  A hash table-backed Map implementation. Provides amortized constant time
@@ -25,14 +25,44 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         }
     }
 
+    private int floorMod(int a, int b) {
+        if (a >= 0) {
+            return a % b;
+        } else {
+            return b - ((-a) % b);
+        }
+    }
+
     /* Instance Variables */
     private Collection<Node>[] buckets;
+    private int size;
+    private final double loadFactor;
+    private int mapSize;
+    private Set<K> keySet;
     // You should probably define some more!
 
     /** Constructors */
-    public MyHashMap() { }
+    public MyHashMap() {
+        mapSize = 0;
+        size = 16;
+        loadFactor = 0.75;
+        buckets = createTable(size);
+        keySet = new HashSet<K>();
+        for (int i = 0; i < size; i += 1) {
+            buckets[i] = createBucket();
+        }
+    }
 
-    public MyHashMap(int initialSize) { }
+    public MyHashMap(int initialSize) {
+        mapSize = 0;
+        size = initialSize;
+        loadFactor = 0.75;
+        buckets = createTable(size);
+        keySet = new HashSet<K>();
+        for (int i = 0; i < size; i += 1) {
+            buckets[i] = createBucket();
+        }
+    }
 
     /**
      * MyHashMap constructor that creates a backing array of initialSize.
@@ -41,7 +71,16 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * @param initialSize initial size of backing array
      * @param maxLoad maximum load factor
      */
-    public MyHashMap(int initialSize, double maxLoad) { }
+    public MyHashMap(int initialSize, double maxLoad) {
+        mapSize = 0;
+        size = initialSize;
+        loadFactor = maxLoad;
+        keySet = new HashSet<K>();
+        buckets = createTable(size);
+        for (int i = 0; i < size; i += 1) {
+            buckets[i] = createBucket();
+        }
+    }
 
     /**
      * Returns a new node to be placed in a hash table bucket
@@ -69,7 +108,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * OWN BUCKET DATA STRUCTURES WITH THE NEW OPERATOR!
      */
     protected Collection<Node> createBucket() {
-        return null;
+        return new LinkedList<Node>(); // ADT, can't instantiate
     }
 
     /**
@@ -82,10 +121,118 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * @param tableSize the size of the table to create
      */
     private Collection<Node>[] createTable(int tableSize) {
+        return new Collection[tableSize];
+    }
+
+    @Override
+    public void clear() {
+        for (int i = 0; i < size; i += 1) {
+            buckets[i] = null;
+        }
+        mapSize = 0;
+        keySet.clear();
+    }
+
+    @Override
+    public boolean containsKey(K key) {
+        return keySet.contains(key);
+    }
+
+    @Override
+    public V get(K key) {
+        int hashCode = key.hashCode();
+        if (buckets[floorMod(hashCode, size)] == null) {
+            return null;
+        }
+        for (Node n: buckets[floorMod(hashCode, size)]) {
+            if(key.equals(n.key)) {
+                return n.value;
+            }
+        }
         return null;
     }
 
-    // TODO: Implement the methods of the Map61B Interface below
-    // Your code won't compile until you do so!
+    @Override
+    public int size() {
+        return mapSize;
+    }
 
+    @Override
+    public void put(K key, V value) {
+        if (!keySet.contains(key)) {
+            keySet.add(key);
+            if ((double) (mapSize + 1) / size >= loadFactor) {
+                Collection<Node>[] newCollection = createTable(2 * size);
+                for (int i = 0; i < 2 * size; i += 1) {
+                    newCollection[i] = createBucket();
+                }
+
+                for (int i = 0; i < size; i += 1) {
+                    for (Node n : buckets[i]) {
+                        newCollection[floorMod(n.key.hashCode(), 2 * size)].add(n);
+                    }
+                }
+
+                buckets = newCollection;
+                size *= 2;
+            }
+            Node n = new Node(key, value);
+            int idx = floorMod(key.hashCode(), size);
+            buckets[idx].add(n);
+            mapSize += 1;
+        } else {
+            int idx = floorMod(key.hashCode(), size);
+            for (Node n: buckets[idx]) {
+                if (key.equals(n.key)) {
+                    n.value = value;
+                    return;
+                }
+            }
+        }
+    }
+
+    @Override
+    public Set<K> keySet() {
+        return keySet;
+    }
+
+    @Override
+    public Iterator<K> iterator() {
+        return keySet.iterator();
+    }
+
+    @Override
+    public V remove(K key) {
+        if (!keySet.contains(key)) {
+            return null;
+        } else {
+            for (Node n: buckets[floorMod(key.hashCode(), size)]) {
+                if (key.equals(n.key)) {
+                    V value = n.value;
+                    keySet.remove(key);
+                    buckets[floorMod(key.hashCode(), size)].remove(n);
+                    return value;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public V remove(K key, V value) {
+        if (keySet.contains(key)) {
+            return null;
+        } else {
+            for (Node n: buckets[floorMod(key.hashCode(), size)]) {
+                if (key.equals(n.key)) {
+                    if (n.value.equals(value)) {
+                        keySet.remove(key);
+                        buckets[floorMod(key.hashCode(), size)].remove(n);
+                        return value;
+                    }
+                }
+            }
+        }
+        return null;
+    }
 }
