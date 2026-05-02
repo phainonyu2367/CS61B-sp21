@@ -29,7 +29,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         if (a >= 0) {
             return a % b;
         } else {
-            return b - ((-a) % b);
+            return b % (b - ((-a) % b));
         }
     }
 
@@ -180,6 +180,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
             }
             Node n = new Node(key, value);
             int idx = floorMod(key.hashCode(), size);
+            int keyHashCode = key.hashCode();
             buckets[idx].add(n);
             mapSize += 1;
         } else {
