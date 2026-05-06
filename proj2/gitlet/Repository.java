@@ -6,8 +6,9 @@ import static gitlet.Utils.*;
 // TODO: any imports you need here
 import java.io.IOException;
 import java.util.Date;
-import java.util.Formatter;
-import java.util.Locale;
+import java.util.HashMap;
+import java.util.List;
+
 /** Represents a gitlet repository.
  *  TODO: It's a good idea to give a description here of what else this Class
  *  does at a high level.
@@ -39,6 +40,8 @@ public class Repository {
     public static final File HEAD = join(GITLET_DIR, "HEAD");
     /** The directory that stores all the branch-HEADS.**/
     public static final File BRANCHES = join(REFS, "branches");
+    /** The directory that stage the files to be removed in the commit**/
+    public static final File REMOVE = join(GITLET_DIR, "remove");
 
 
     public static void checkInit() {
@@ -50,6 +53,23 @@ public class Repository {
         }
     }
 
+    private static Commit getCommit(String sha1Code) {
+        String beg = sha1Code.substring(0, 2), name = sha1Code.substring(2);
+        File dir = join(COMMITS, beg), commit = join(dir, name);
+        return readObject(commit, Commit.class);
+    }
+
+    private static void putFile(File dir, String sha1Code, Object... contents) {
+        if (!dir.exists()) {
+            dir.mkdir();
+        }
+        String beg = sha1Code.substring(0, 2), name = sha1Code.substring(2);
+        File correDir = join(dir, beg);
+        if (!correDir.exists()) {
+            correDir.mkdir();
+        }
+        writeContents(join(correDir, name), contents);
+    }
 
     public static void init() throws IOException {
         if (GITLET_DIR.exists()) {
@@ -64,30 +84,76 @@ public class Repository {
             COMMITS.mkdir();
             File master = join(BRANCHES, "master");
 
+            // create commit
             Commit initCommit;
             Date date = new Date(0);
             String msg = "Initial commit.";
             initCommit = new Commit(date, msg, null, null, null);
 
-            String commitSHA1 = Utils.sha1(initCommit);
-            String beg = commitSHA1.substring(0, 2), file = commitSHA1.substring(2);
-            File commitDir = join(COMMITS, beg);
-            if (!commitDir.exists()) {
-                commitDir.mkdir();
-            }
+            // create hash value
+            String commitSHA1 = sha1(initCommit);
 
+            // update HEAD, master and commit
             writeContents(HEAD, commitSHA1);
             writeContents(master, commitSHA1);
-            writeObject(join(commitDir, file), initCommit);
+            putFile(COMMITS, commitSHA1, initCommit);
         }
     }
 
-    public void add(String file) {
+    public void add(String fileName) throws IOException {
+        File file = join(CWD, fileName);
+        if (!file.exists()) { // checks if the file exists
+            message("File does not exist.");
+            System.exit(0);
+        }
+        if (!STAGING_AREA.exists()) {
+            STAGING_AREA.mkdir();
+        }
 
+        if (REMOVE.exists()) {
+            if(plainFilenamesIn(REMOVE).contains(fileName)) {
+                join(REMOVE, fileName).delete();
+            }
+        }
+
+        File stagedFile = join(STAGING_AREA, fileName);
+        Commit curCommit = getCommit(readContentsAsString(HEAD));
+        if (curCommit.haveSameFile(sha1(stagedFile))) {
+            if (stagedFile.exists()) {
+                stagedFile.delete();
+            }
+        } else {
+            writeContents(stagedFile, readContents(file));
+        }
     }
 
     public void commit(String msg) {
+        List<String> remove = plainFilenamesIn(REMOVE);
+        List<String> staged = plainFilenamesIn(STAGING_AREA);
 
+        // Failure case handling
+        if (msg == null) {
+            message("Please enter a commit message.");
+            System.exit(0);
+        }
+        if (!STAGING_AREA.exists() || !REMOVE.exists() || remove.size() == 0 || staged.size() == 0) {
+            message("No changes added to the commit.");
+            System.exit(0);
+        }
+
+        String parent = readContentsAsString(HEAD);
+        Commit parentCommit = getCommit(parent);
+        HashMap<String, String> blobs = new HashMap<>(parentCommit.getBlobs());
+        for (String file: remove) {
+            blobs.remove(file);
+        }
+        for (String file: staged) {
+            String hashcode = sha1(file);
+            blobs.put(file, hashcode);
+            putFile(BLOBS, hashcode, join(STAGING_AREA, file));
+        }
+        Date date = new Date(0);
+        Commit commit = new
     }
 
     public void rm(String file) {

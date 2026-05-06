@@ -5,8 +5,8 @@
 ## .gitlet Architecture
 ```
 - .gitlet
+|- HEAD
 |- refs
-|   |- HEAD
 |   |- branches
 |         |- master
 |- commits
@@ -19,6 +19,8 @@
 |- staged // directly stores all the added files into this directory
 |    |- file1.txt
 |    |- file2.txt
+|- remove
+|    |- file0.txt
 ```
 
 ## Classes and Data Structures

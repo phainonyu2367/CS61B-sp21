@@ -30,6 +30,13 @@ public class Commit implements Serializable {
     private String message;
 
     /* TODO: fill in the rest of this class. */
+    public boolean haveSameFile(String hashcode) {
+        return blobs.containsKey(hashcode);
+    }
+
+    public HashMap<String, String> getBlobs() {
+        return blobs;
+    }
 
     /**
      *
