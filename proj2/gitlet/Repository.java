@@ -1,5 +1,7 @@
 package gitlet;
 
+import edu.princeton.cs.algs4.ST;
+
 import java.io.File;
 import static gitlet.Utils.*;
 
@@ -53,6 +55,11 @@ public class Repository {
         }
     }
 
+    private static Commit getCureentCommit() {
+        String commitSha1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
+        return getCommit(commitSha1);
+    }
+
     private static Commit getCommit(String sha1Code) {
         String beg = sha1Code.substring(0, 2), name = sha1Code.substring(2);
         File dir = join(COMMITS, beg), commit = join(dir, name);
@@ -77,7 +84,7 @@ public class Repository {
         writeContents(join(correDir, name), contents);
     }
 
-    public static void init() throws IOException {
+    public static void init() throws GitletException, IOException {
         if (GITLET_DIR.exists()) {
             message("A Gitlet version-control system already exists in the current directory.");
             System.exit(0);
@@ -106,7 +113,7 @@ public class Repository {
         }
     }
 
-    public void add(String fileName) throws IOException {
+    public void add(String fileName) throws GitletException, IOException {
         File file = join(CWD, fileName);
         if (!file.exists()) { // checks if the file exists
             message("File does not exist.");
@@ -123,7 +130,7 @@ public class Repository {
         }
 
         File stagedFile = join(STAGING_AREA, fileName);
-        Commit curCommit = getCommit(readContentsAsString(HEAD));
+        Commit curCommit = getCureentCommit();
         if (curCommit.haveSameFile(sha1(stagedFile))) {
             if (stagedFile.exists()) {
                 stagedFile.delete();
@@ -136,6 +143,7 @@ public class Repository {
     public void commit(String msg) {
         List<String> remove = plainFilenamesIn(REMOVE);
         List<String> staged = plainFilenamesIn(STAGING_AREA);
+        File currentBranch = join(REFS, readContentsAsString(HEAD));
 
         // Failure case handling
         if (msg == null) {
@@ -148,7 +156,7 @@ public class Repository {
         }
 
         // Commit formation and save
-        String parent = readContentsAsString(HEAD);
+        String parent = readContentsAsString(currentBranch);
         String commitSha1;
         Commit parentCommit = getCommit(parent);
         HashMap<String, String> blobs = new HashMap<>(parentCommit.getBlobs());
@@ -170,11 +178,26 @@ public class Repository {
         cpFile(COMMITS, commitSha1, commit);
 
         // update refs
-        writeContents(join(REFS, readContentsAsString(HEAD)), commitSha1);
+        writeContents(currentBranch, commitSha1);
     }
 
-    public void rm(String file) {
-
+    public void rm(String file) throws GitletException, IOException {
+        boolean changed = false;
+        HashMap<String, String> blobs = getCureentCommit().getBlobs();
+        if (blobs.containsKey(file)) {
+            join(REMOVE, file).createNewFile();
+            join(CWD, file).delete();
+            changed = true;
+        }
+        File stagedFile = join(STAGING_AREA, file);
+        if (stagedFile.exists()) {
+            stagedFile.delete();
+            changed = true;
+        }
+        if (!changed) {
+            message("No reason to remove the file.");
+            System.exit(0);
+        }
     }
 
     public void log() {
