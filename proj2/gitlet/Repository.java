@@ -37,7 +37,7 @@ public class Repository {
     /** The directory that stores all HEADs.**/
     public static final File REFS = join(GITLET_DIR, "refs");
     /** The file that stores the HEAD.**/
-    public static File HEAD; // HEAD always points to the current branch's head
+    public final static File HEAD = join(GITLET_DIR, "HEAD"); // HEAD always points to the current branch's head
     /** The directory that stores all the branch-HEADS.**/
     public static final File BRANCHES = join(REFS, "branches");
     /** The directory that stage the files to be removed in the commit**/
@@ -85,6 +85,7 @@ public class Repository {
             // initialize the .gitlet directory
             GITLET_DIR.mkdir();
             REFS.mkdir();
+            HEAD.createNewFile();
             BRANCHES.mkdir();
             COMMITS.mkdir();
             File master = join(BRANCHES, "master");
@@ -100,7 +101,7 @@ public class Repository {
 
             // update HEAD, master and commit
             writeContents(master, commitSHA1);
-            HEAD = master;
+            writeContents(HEAD, "master");
             cpFile(COMMITS, commitSHA1, initCommit);
         }
     }
@@ -169,7 +170,7 @@ public class Repository {
         cpFile(COMMITS, commitSha1, commit);
 
         // update refs
-        writeContents(HEAD, commitSha1);
+        writeContents(join(REFS, readContentsAsString(HEAD)), commitSha1);
     }
 
     public void rm(String file) {
