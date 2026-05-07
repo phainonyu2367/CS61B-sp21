@@ -37,7 +37,7 @@ public class Repository {
     /** The directory that stores all HEADs.**/
     public static final File REFS = join(GITLET_DIR, "refs");
     /** The file that stores the HEAD.**/
-    public static final File HEAD = join(GITLET_DIR, "HEAD");
+    public static File HEAD; // HEAD always points to the current branch's head
     /** The directory that stores all the branch-HEADS.**/
     public static final File BRANCHES = join(REFS, "branches");
     /** The directory that stage the files to be removed in the commit**/
@@ -59,7 +59,13 @@ public class Repository {
         return readObject(commit, Commit.class);
     }
 
-    private static void putFile(File dir, String sha1Code, Object... contents) {
+    /**
+     * helper method that copy the files to the dir correspond to their sha1 code
+     * @param dir directory, COMMITS or BLOBS
+     * @param sha1Code sha1-code of the file
+     * @param contents contents of the file, commit object or file-content
+     */
+    private static void cpFile(File dir, String sha1Code, Object... contents) {
         if (!dir.exists()) {
             dir.mkdir();
         }
@@ -79,7 +85,6 @@ public class Repository {
             // initialize the .gitlet directory
             GITLET_DIR.mkdir();
             REFS.mkdir();
-            HEAD.createNewFile();
             BRANCHES.mkdir();
             COMMITS.mkdir();
             File master = join(BRANCHES, "master");
@@ -94,9 +99,9 @@ public class Repository {
             String commitSHA1 = sha1(initCommit);
 
             // update HEAD, master and commit
-            writeContents(HEAD, commitSHA1);
             writeContents(master, commitSHA1);
-            putFile(COMMITS, commitSHA1, initCommit);
+            HEAD = master;
+            cpFile(COMMITS, commitSHA1, initCommit);
         }
     }
 
@@ -141,19 +146,30 @@ public class Repository {
             System.exit(0);
         }
 
+        // Commit formation and save
         String parent = readContentsAsString(HEAD);
+        String commitSha1;
         Commit parentCommit = getCommit(parent);
         HashMap<String, String> blobs = new HashMap<>(parentCommit.getBlobs());
+        File tmpFile;
         for (String file: remove) {
             blobs.remove(file);
+            join(REMOVE, file).delete();
         }
         for (String file: staged) {
             String hashcode = sha1(file);
             blobs.put(file, hashcode);
-            putFile(BLOBS, hashcode, join(STAGING_AREA, file));
+            tmpFile = join(STAGING_AREA, file);
+            cpFile(BLOBS, hashcode, tmpFile);
+            tmpFile.delete();
         }
         Date date = new Date(0);
-        Commit commit = new
+        Commit commit = new Commit(date, msg, parent, null, blobs);
+        commitSha1 = sha1(commit);
+        cpFile(COMMITS, commitSha1, commit);
+
+        // update refs
+        writeContents(HEAD, commitSha1);
     }
 
     public void rm(String file) {
