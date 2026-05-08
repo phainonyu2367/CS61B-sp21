@@ -63,8 +63,7 @@ public class Repository {
     }
 
     private static Commit getCommit(String sha1Code) {
-        String beg = sha1Code.substring(0, 2), name = sha1Code.substring(2);
-        File dir = join(COMMITS, beg), commit = join(dir, name);
+        File commit = join(COMMITS, sha1Code);
         return readObject(commit, Commit.class);
     }
 
@@ -177,7 +176,8 @@ public class Repository {
         Date date = new Date(0);
         Commit commit = new Commit(date, msg, parent, null, blobs);
         commitSha1 = sha1(commit);
-        cpFile(COMMITS, commitSha1, commit);
+        File file = join(COMMITS, commitSha1);
+        writeObject(file, commit);
 
         // update refs
         writeContents(currentBranch, commitSha1);
@@ -202,36 +202,45 @@ public class Repository {
         }
     }
 
-    public void log() {
-        Commit curCommit = getCureentCommit();
-        String commitSHA1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)))
+    private static String printCommitLog(String commitSha1) {
+        Commit curCommit = getCommit(commitSha1);
         Formatter formatter = new Formatter(Locale.US);
+        System.out.println("===");
+        System.out.println("commit " + commitSha1);
+
+        if (curCommit.isMergeCommit()) {
+            String par1 = curCommit.getParent(0).substring(0, 7);
+            String par2 = curCommit.getParent(1).substring(0, 7);
+            System.out.println("Merge: " + par1 + " " + par2);
+        }
+
+        formatter.format("%1$ta %1$tb %1$td %1$tT %1$tY %1$tz", curCommit.getDate());
+        System.out.println("Date: " + formatter);
+        System.out.println(curCommit.getMessage());
+        System.out.println();
+
+        if (curCommit.isInitCommit()) {
+            return null;
+        } else {
+            return curCommit.getParent(0);
+        }
+    }
+
+    public void log() {
+        String commitSHA1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)))
         while (true) {
-            System.out.println("===");
-            System.out.println("commit " + commitSHA1);
-
-            if (curCommit.isMergeCommit()) {
-                String par1 = curCommit.getParent(0).substring(0, 7);
-                String par2 = curCommit.getParent(1).substring(0, 7);
-                System.out.println("Merge: " + par1 + " " + par2);
-            }
-
-            formatter.format("%1$ta %1$tb %1$td %1$tT %1$tY %1$tz", curCommit.getDate());
-            System.out.println("Date: " + formatter);
-            System.out.println(curCommit.getMessage());
-            System.out.println();
-
-            if (curCommit.isInitCommit()) {
+            commitSHA1 = printCommitLog(commitSHA1);
+            if (commitSHA1 == null) {
                 return;
-            } else {
-                commitSHA1 = curCommit.getParent(0);
-                curCommit = getCommit(commitSHA1);
             }
         }
     }
 
     public void globalLog() {
+        List<String> commits = plainFilenamesIn(COMMITS);
+        for (String commit: commits) {
 
+        }
     }
 
     public void find(String msg) {

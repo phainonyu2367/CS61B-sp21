@@ -10,8 +10,7 @@
 |   |- branches
 |         |- master
 |- commits
-|     |- 00
-|        |- sdkfjl..
+|    |- sdkfjl..
 |- blobs // hashmap-like data structures
 |    |- 00
 |    |  |- dkfj...
