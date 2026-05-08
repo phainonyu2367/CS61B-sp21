@@ -1,6 +1,7 @@
 package gitlet;
 
 // TODO: any imports you need here
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map.*;
 import java.io.Serializable;
@@ -22,7 +23,7 @@ public class Commit implements Serializable {
      */
     private Date timeStamp;
 
-    private String[] parents;
+    private ArrayList<String> parents;
 
     private HashMap<String, String> blobs;
 
@@ -38,6 +39,28 @@ public class Commit implements Serializable {
         return blobs;
     }
 
+    public boolean isMergeCommit() {
+        return parents.size() == 2;
+    }
+
+    public boolean isInitCommit() {
+        return parents.isEmpty();
+    }
+
+    public String getParent(int i) {
+        assert i < parents.size() && i >= 0;
+        return parents.get(i);
+    }
+
+    public Date getDate() {
+        return timeStamp;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+
     /**
      *
      * @param tStamp timestamp of the commit
@@ -49,7 +72,13 @@ public class Commit implements Serializable {
     Commit(Date tStamp, String msg, String p1, String p2, HashMap<String, String> b) {
         timeStamp = tStamp;
         message = msg;
-        parents = new String[]{p1, p2};
+        parents = new ArrayList<String>();
+        if (p1 != null) {
+            parents.add(p1);
+            if (p2 != null) {
+                parents.add(p2);
+            }
+        }
         blobs = b;
     }
 }

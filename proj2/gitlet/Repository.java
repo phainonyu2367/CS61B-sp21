@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Formatter;
+import java.util.Locale;
 
 /** Represents a gitlet repository.
  *  TODO: It's a good idea to give a description here of what else this Class
@@ -201,7 +203,31 @@ public class Repository {
     }
 
     public void log() {
+        Commit curCommit = getCureentCommit();
+        String commitSHA1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)))
+        Formatter formatter = new Formatter(Locale.US);
+        while (true) {
+            System.out.println("===");
+            System.out.println("commit " + commitSHA1);
 
+            if (curCommit.isMergeCommit()) {
+                String par1 = curCommit.getParent(0).substring(0, 7);
+                String par2 = curCommit.getParent(1).substring(0, 7);
+                System.out.println("Merge: " + par1 + " " + par2);
+            }
+
+            formatter.format("%1$ta %1$tb %1$td %1$tT %1$tY %1$tz", curCommit.getDate());
+            System.out.println("Date: " + formatter);
+            System.out.println(curCommit.getMessage());
+            System.out.println();
+
+            if (curCommit.isInitCommit()) {
+                return;
+            } else {
+                commitSHA1 = curCommit.getParent(0);
+                curCommit = getCommit(commitSHA1);
+            }
+        }
     }
 
     public void globalLog() {
