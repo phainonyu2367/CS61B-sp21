@@ -244,7 +244,20 @@ public class Repository {
     }
 
     public void find(String msg) {
+        List<String> commits = plainFilenamesIn(COMMITS);
+        Commit curCommit;
+        boolean found = false;
+        for (String commit: commits) {
+            curCommit = getCommit(commit);
+            if (curCommit.getMessage().equals(msg)) {
+                message(commit);
+                found = true;
+            }
+        }
 
+        if (!found) {
+            message("Found no commit with that message.");
+        }
     }
 
     public void status() {
@@ -270,16 +283,4 @@ public class Repository {
     public void merge(String branchName) {
 
     }
-//import java.util.Date;
-//import java.util.Formatter;
-//import java.util.Locale;
-//
-//    public class test {
-//        public static void main(String[] args) {
-//            Date date = new Date(0);
-//            Formatter formatter = new Formatter(Locale.US);
-//            formatter.format("%1$ta %1$tb %1$td %1$tT %1$tY %1$tz", date);
-//            System.out.println(formatter);
-//        }
-//    }
 }
