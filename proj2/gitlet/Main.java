@@ -7,6 +7,12 @@ import java.io.IOException;
  */
 public class Main {
 
+    private static void printIncorrectOperands(int expected, int actual) {
+        if (expected != actual) {
+            System.out.println("Incorrect operands.");
+        }
+    }
+
     /** Usage: java gitlet.Main ARGS, where ARGS contains
      *  <COMMAND> <OPERAND1> <OPERAND2> ... 
      */
@@ -22,7 +28,28 @@ public class Main {
             Repository.checkInit();
             switch(firstArg) {
                 case "add":
-                    // TODO: handle the `add [filename]` command
+                    printIncorrectOperands(2, args.length);
+                    Repository.add(args[1]);
+                    break;
+                case "commit":
+                    printIncorrectOperands(2, args.length);
+                    Repository.commit(args[1]);
+                    break;
+                case "rm":
+                    printIncorrectOperands(2, args.length);
+                    Repository.rm(args[1]);
+                    break;
+                case "log":
+                    printIncorrectOperands(1, args.length);
+                    Repository.log();
+                    break;
+                case "global-log":
+                    printIncorrectOperands(1, args.length);
+                    Repository.globalLog();
+                    break;
+                case "find":
+                    printIncorrectOperands(2, args.length);
+                    Repository.find(args[1]);
                     break;
                 // TODO: FILL THE REST IN
                 default:

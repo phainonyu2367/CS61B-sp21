@@ -21,7 +21,7 @@ import java.util.Locale;
  */
 public class Repository {
     /**
-     * TODO: add instance variables here.
+     *
      *
      * List all instance variables of the Repository class here with a useful
      * comment above them describing what that variable represents and how that
@@ -114,7 +114,7 @@ public class Repository {
         }
     }
 
-    public void add(String fileName) throws GitletException, IOException {
+    public static void add(String fileName) throws GitletException, IOException {
         File file = join(CWD, fileName);
         if (!file.exists()) { // checks if the file exists
             message("File does not exist.");
@@ -141,7 +141,7 @@ public class Repository {
         }
     }
 
-    public void commit(String msg) {
+    public static void commit(String msg) {
         List<String> remove = plainFilenamesIn(REMOVE);
         List<String> staged = plainFilenamesIn(STAGING_AREA);
         File currentBranch = join(REFS, readContentsAsString(HEAD));
@@ -183,7 +183,7 @@ public class Repository {
         writeContents(currentBranch, commitSha1);
     }
 
-    public void rm(String file) throws GitletException, IOException {
+    public static void rm(String file) throws GitletException, IOException {
         boolean changed = false;
         HashMap<String, String> blobs = getCureentCommit().getBlobs();
         if (blobs.containsKey(file)) {
@@ -226,8 +226,8 @@ public class Repository {
         }
     }
 
-    public void log() {
-        String commitSHA1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)))
+    public static void log() {
+        String commitSHA1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
         while (true) {
             commitSHA1 = printCommitLog(commitSHA1);
             if (commitSHA1 == null) {
@@ -236,14 +236,14 @@ public class Repository {
         }
     }
 
-    public void globalLog() {
+    public static void globalLog() {
         List<String> commits = plainFilenamesIn(COMMITS);
         for (String commit: commits) {
             printCommitLog(commit);
         }
     }
 
-    public void find(String msg) {
+    public static void find(String msg) {
         List<String> commits = plainFilenamesIn(COMMITS);
         Commit curCommit;
         boolean found = false;
@@ -260,27 +260,27 @@ public class Repository {
         }
     }
 
-    public void status() {
+    public static void status() {
 
     }
 
-    public void checkout(int mode, String[] args) {
+    public static void checkout(int mode, String[] args) {
 
     }
 
-    public void branch(String branchName) {
+    public static void branch(String branchName) {
 
     }
 
-    public void rm_branch(String branchName) {
+    public static void rm_branch(String branchName) {
 
     }
 
-    public void reset(String commitId) {
+    public static void reset(String commitId) {
 
     }
 
-    public void merge(String branchName) {
+    public static void merge(String branchName) {
 
     }
 }
