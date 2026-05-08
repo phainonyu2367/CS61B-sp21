@@ -239,7 +239,7 @@ public class Repository {
     public void globalLog() {
         List<String> commits = plainFilenamesIn(COMMITS);
         for (String commit: commits) {
-
+            printCommitLog(commit);
         }
     }
 
