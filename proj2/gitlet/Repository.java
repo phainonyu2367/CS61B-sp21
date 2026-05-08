@@ -261,7 +261,58 @@ public class Repository {
     }
 
     public static void status() {
+        // print the branches
+        List<String> branches = plainFilenamesIn(REFS);
+        String currentBranch = readContentsAsString(HEAD);
+        System.out.println("=== Branches ===");
+        for (String branch: branches) {
+            if (branch.equals(currentBranch)) {
+                System.out.print('*');
+            }
+            System.out.println("branch");
+        }
+        System.out.println();
 
+        // print the staged files
+        List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        System.out.println("=== Staged Files ===");
+        for (String file: stagedFiles) {
+            System.out.println(file);
+        }
+        System.out.println();
+
+        // print the to-be-removed files
+        List<String> removeFiles = plainFilenamesIn(REMOVE);
+        System.out.println("=== Removed Files ===");
+        for (String file: removeFiles) {
+            System.out.println(file);
+        }
+        System.out.println();
+
+        // print the unstaged modifications
+        List<String> workingDirFiles = plainFilenamesIn(CWD);
+        System.out.println("=== Modifications Not Staged For Commit ===");
+        File workingFile, stagedFile;
+        for (String file: stagedFiles) {
+            if (workingDirFiles.contains(file)) {
+                workingFile = join(CWD, file);
+                stagedFile = join(STAGING_AREA, file);
+                if (!sha1(workingFile).equals(sha1(stagedFile))) {
+                    System.out.println(file + " (modified)");
+                }
+                workingDirFiles.remove(file);
+            } else {
+                System.out.println(file + " (modified)");
+            }
+        }
+
+        // print the untracked files
+        System.out.println("=== Untracked Files ===");
+        for (String file: workingDirFiles) {
+            if (!stagedFiles.contains(file)) {
+                System.out.println(file);
+            }
+        }
     }
 
     public static void checkout(int mode, String[] args) {

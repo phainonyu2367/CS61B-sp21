@@ -51,6 +51,10 @@ public class Main {
                     printIncorrectOperands(2, args.length);
                     Repository.find(args[1]);
                     break;
+                case "status":
+                    printIncorrectOperands(1, args.length);
+                    Repository.status();
+                    break;
                 // TODO: FILL THE REST IN
                 default:
                     Utils.message("No command with that name exists.");
