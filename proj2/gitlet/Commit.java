@@ -39,6 +39,10 @@ public class Commit implements Serializable {
         return blobs;
     }
 
+    public String getBlob(String fileName) {
+        return blobs.getOrDefault(fileName, null);
+    }
+
     public boolean isMergeCommit() {
         return parents.size() == 2;
     }

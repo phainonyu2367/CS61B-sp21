@@ -1,7 +1,5 @@
 package gitlet;
 
-import edu.princeton.cs.algs4.ST;
-
 import java.io.File;
 import static gitlet.Utils.*;
 
@@ -57,14 +55,23 @@ public class Repository {
         }
     }
 
-    private static Commit getCureentCommit() {
+    private static void exceptionBreak(String message) {
+        System.out.println(message);
+        System.exit(0);
+    }
+
+    private static Commit getCurrentCommit() {
         String commitSha1 = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
         return getCommit(commitSha1);
     }
 
     private static Commit getCommit(String sha1Code) {
         File commit = join(COMMITS, sha1Code);
-        return readObject(commit, Commit.class);
+        if (commit.exists()) {
+            return readObject(commit, Commit.class);
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -85,10 +92,23 @@ public class Repository {
         writeContents(join(correDir, name), contents);
     }
 
+    private static File getBlob(String sha1code) {
+        if (sha1code == null) {
+            return null;
+        }
+        String beg = sha1code.substring(0, 2);
+        String name = sha1code.substring(2);
+        File blob = join(join(BLOBS, beg), name);
+        if (blob.exists()) {
+            return blob;
+        } else {
+            return null;
+        }
+    }
+
     public static void init() throws GitletException, IOException {
         if (GITLET_DIR.exists()) {
-            message("A Gitlet version-control system already exists in the current directory.");
-            System.exit(0);
+            exceptionBreak("A Gitlet version-control system already exists in the current directory.");
         } else {
             // initialize the .gitlet directory
             GITLET_DIR.mkdir();
@@ -117,8 +137,7 @@ public class Repository {
     public static void add(String fileName) throws GitletException, IOException {
         File file = join(CWD, fileName);
         if (!file.exists()) { // checks if the file exists
-            message("File does not exist.");
-            System.exit(0);
+            exceptionBreak("File does not exist.");
         }
         if (!STAGING_AREA.exists()) {
             STAGING_AREA.mkdir();
@@ -126,15 +145,15 @@ public class Repository {
 
         if (REMOVE.exists()) {
             if(plainFilenamesIn(REMOVE).contains(fileName)) {
-                join(REMOVE, fileName).delete();
+                restrictedDelete(join(REMOVE, fileName));
             }
         }
 
         File stagedFile = join(STAGING_AREA, fileName);
-        Commit curCommit = getCureentCommit();
+        Commit curCommit = getCurrentCommit();
         if (curCommit.haveSameFile(sha1(stagedFile))) {
             if (stagedFile.exists()) {
-                stagedFile.delete();
+                restrictedDelete(stagedFile);
             }
         } else {
             writeContents(stagedFile, readContents(file));
@@ -148,12 +167,10 @@ public class Repository {
 
         // Failure case handling
         if (msg == null) {
-            message("Please enter a commit message.");
-            System.exit(0);
+            exceptionBreak("Please enter a commit message.");
         }
         if (!STAGING_AREA.exists() || !REMOVE.exists() || remove.size() == 0 || staged.size() == 0) {
-            message("No changes added to the commit.");
-            System.exit(0);
+            exceptionBreak("No changes added to the commit.");
         }
 
         // Commit formation and save
@@ -164,14 +181,14 @@ public class Repository {
         File tmpFile;
         for (String file: remove) {
             blobs.remove(file);
-            join(REMOVE, file).delete();
+            restrictedDelete(join(REMOVE, file));
         }
         for (String file: staged) {
             String hashcode = sha1(file);
             blobs.put(file, hashcode);
             tmpFile = join(STAGING_AREA, file);
             cpFile(BLOBS, hashcode, tmpFile);
-            tmpFile.delete();
+            restrictedDelete(tmpFile);
         }
         Date date = new Date(0);
         Commit commit = new Commit(date, msg, parent, null, blobs);
@@ -183,22 +200,21 @@ public class Repository {
         writeContents(currentBranch, commitSha1);
     }
 
-    public static void rm(String file) throws GitletException, IOException {
+    public static void rm(String file) throws IOException {
         boolean changed = false;
-        HashMap<String, String> blobs = getCureentCommit().getBlobs();
+        HashMap<String, String> blobs = getCurrentCommit().getBlobs();
         if (blobs.containsKey(file)) {
-            join(REMOVE, file).createNewFile();
-            join(CWD, file).delete();
+            writeContents(join(REMOVE, file), readContents(join(REMOVE, file)));
+            restrictedDelete(join(CWD, file));
             changed = true;
         }
         File stagedFile = join(STAGING_AREA, file);
         if (stagedFile.exists()) {
-            stagedFile.delete();
+            restrictedDelete(stagedFile);
             changed = true;
         }
         if (!changed) {
-            message("No reason to remove the file.");
-            System.exit(0);
+            exceptionBreak("No reason to remove the file.");
         }
     }
 
@@ -256,7 +272,7 @@ public class Repository {
         }
 
         if (!found) {
-            message("Found no commit with that message.");
+            exceptionBreak("Found no commit with that message.");
         }
     }
 
@@ -309,14 +325,81 @@ public class Repository {
         // print the untracked files
         System.out.println("=== Untracked Files ===");
         for (String file: workingDirFiles) {
-            if (!stagedFiles.contains(file)) {
+            if (!stagedFiles.contains(file) && !getCurrentCommit().getBlobs().containsKey(file)) {
                 System.out.println(file);
             }
         }
     }
 
-    public static void checkout(int mode, String[] args) {
+    private static boolean untrackedFilesExist() {
+        List<String> workingDirFiles = plainFilenamesIn(CWD);
+        Commit curCommit = getCurrentCommit();
+        List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        for (String file: workingDirFiles) {
+            if (!curCommit.getBlobs().containsKey(file) && !stagedFiles.contains(file)) {
+                return true;
+            }
+        }
+        return true;
+    }
 
+    private static void checkoutCommit(String commitId) {
+        if (untrackedFilesExist()) {
+            exceptionBreak("There is an untracked file in the way; delete it, or add and commit it first.");
+        }
+        getCommit(commitId);
+        Commit commit = getCommit(commitId);
+        if (commit == null) {
+            exceptionBreak("No commit with that id exists.");
+        }
+        List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        List<String> CWDFiles = plainFilenamesIn(CWD);
+        for (String file: stagedFiles) { // clear the staging area
+            restrictedDelete(join(STAGING_AREA, file));
+        }
+        for (String file: CWDFiles) { // clear the CWD
+            restrictedDelete(join(CWD, file));
+        }
+        HashMap<String, String> blobs = commit.getBlobs();
+        for (String file: blobs.keySet()) { // write all the files from the commit
+            writeContents(join(CWD, file), readContents(getBlob(blobs.get(file))));
+        }
+    }
+
+    private static void checkoutFile(Commit commit, String fileName) {
+        File file = getBlob(commit.getBlob(fileName));
+        if (file == null) {
+            exceptionBreak("File does not exist in that commit.");
+        } else {
+            writeContents(join(CWD, fileName), readContents(file));
+        }
+    }
+
+    public static void checkout(int mode, String[] args) {
+        switch (mode) {
+            case 1:
+                if (readContentsAsString(HEAD).equals(args[1])) {
+                    exceptionBreak("No need to checkout the current branch.");
+                }
+                File branch = join(REFS, args[1]);
+                if (branch.exists()) {
+                    checkoutCommit(readContentsAsString(branch));
+                } else {
+                    exceptionBreak("No such branch exists.");
+                }
+                break;
+            case 2:
+                checkoutFile(getCurrentCommit(), args[2]);
+                break;
+            case 3:
+                // TODO: commit abbreviation.
+                Commit commit = getCommit(args[1]);
+                if (commit == null) {
+                    exceptionBreak("No commit with that id exists.");
+                } else {
+                    checkoutFile(commit, args[3]);
+                }
+        }
     }
 
     public static void branch(String branchName) {

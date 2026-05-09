@@ -55,7 +55,12 @@ public class Main {
                     printIncorrectOperands(1, args.length);
                     Repository.status();
                     break;
-                // TODO: FILL THE REST IN
+                case "checkout":
+                    if (args.length <= 2 || args.length > 4) {
+                        System.out.println("Incorrect operands.");
+                        System.exit(0);
+                    }
+                    Repository.checkout(args.length - 1, args);
                 default:
                     Utils.message("No command with that name exists.");
                     System.exit(0);
