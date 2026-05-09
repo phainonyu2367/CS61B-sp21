@@ -64,6 +64,10 @@ public class Commit implements Serializable {
         return message;
     }
 
+    public ArrayList<String> getParents() {
+        return parents;
+    }
+
 
     /**
      *

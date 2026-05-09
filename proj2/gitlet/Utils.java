@@ -14,9 +14,7 @@ import java.nio.file.Paths;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
-import java.util.Formatter;
-import java.util.List;
+import java.util.*;
 
 
 /** Assorted utilities.
@@ -43,6 +41,18 @@ class Utils {
                     md.update((byte[]) val);
                 } else if (val instanceof String) {
                     md.update(((String) val).getBytes(StandardCharsets.UTF_8));
+                } else if (val instanceof Commit) {
+                    String string = ((Commit) val).getMessage();
+                    string += ((Commit) val).getDate().toString();
+                    HashMap<String, String> blobs = ((Commit) val).getBlobs();
+                    if (blobs != null) {
+                        string += blobs.toString();
+                    }
+                    ArrayList<String> parents = ((Commit) val).getParents();
+                    if (parents != null) {
+                        string += parents.toString();
+                    }
+                    md.update(string.getBytes(StandardCharsets.UTF_8));
                 } else {
                     throw new IllegalArgumentException("improper type to sha1");
                 }

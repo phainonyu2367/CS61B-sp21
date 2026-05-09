@@ -40,8 +40,6 @@ public class Repository {
     public static final File REFS = join(GITLET_DIR, "refs");
     /** The file that stores the HEAD.**/
     public final static File HEAD = join(GITLET_DIR, "HEAD"); // HEAD always points to the current branch's head
-    /** The directory that stores all the branch-HEADS.**/
-    public static final File BRANCHES = join(REFS, "branches");
     /** The directory that stage the files to be removed in the commit**/
     public static final File REMOVE = join(GITLET_DIR, "remove");
 
@@ -80,7 +78,7 @@ public class Repository {
      * @param sha1Code sha1-code of the file
      * @param contents contents of the file, commit object or file-content
      */
-    private static void cpFile(File dir, String sha1Code, Object... contents) {
+    private static void cpFile(File dir, String sha1Code, File contents) {
         if (!dir.exists()) {
             dir.mkdir();
         }
@@ -89,7 +87,7 @@ public class Repository {
         if (!correDir.exists()) {
             correDir.mkdir();
         }
-        writeContents(join(correDir, name), contents);
+        writeContents(join(correDir, name), readContents(contents));
     }
 
     private static File getBlob(String sha1code) {
@@ -114,9 +112,8 @@ public class Repository {
             GITLET_DIR.mkdir();
             REFS.mkdir();
             HEAD.createNewFile();
-            BRANCHES.mkdir();
             COMMITS.mkdir();
-            File master = join(BRANCHES, "master");
+            File master = join(REFS, "master");
 
             // create commit
             Commit initCommit;
@@ -130,7 +127,7 @@ public class Repository {
             // update HEAD, master and commit
             writeContents(master, commitSHA1);
             writeContents(HEAD, "master");
-            cpFile(COMMITS, commitSHA1, initCommit);
+            writeObject(join(COMMITS, commitSHA1), initCommit);
         }
     }
 

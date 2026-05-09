@@ -22,7 +22,7 @@ public class Main {
             System.exit(0);
         }
         String firstArg = args[0];
-        if (firstArg == "init") {
+        if (firstArg.equals("init")) {
             Repository.init();
         } else {
             Repository.checkInit();
