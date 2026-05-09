@@ -61,6 +61,23 @@ public class Main {
                         System.exit(0);
                     }
                     Repository.checkout(args.length - 1, args);
+                    break;
+                case "branch":
+                    printIncorrectOperands(2, args.length);
+                    Repository.branch(args[1]);
+                    break;
+                case "rm-branch":
+                    printIncorrectOperands(2, args.length);
+                    Repository.rm_branch(args[1]);
+                    break;
+                case "reset":
+                    printIncorrectOperands(2, args.length);
+                    Repository.reset(args[1]);
+                    break;
+                case "merge":
+                    printIncorrectOperands(2, args.length);
+                    Repository.merge(args[1]);
+                    break;
                 default:
                     Utils.message("No command with that name exists.");
                     System.exit(0);

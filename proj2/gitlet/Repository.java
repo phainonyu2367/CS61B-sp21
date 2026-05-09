@@ -347,7 +347,6 @@ public class Repository {
         if (untrackedFilesExist()) {
             exceptionBreak("There is an untracked file in the way; delete it, or add and commit it first.");
         }
-        getCommit(commitId);
         Commit commit = getCommit(commitId);
         if (commit == null) {
             exceptionBreak("No commit with that id exists.");
@@ -357,6 +356,11 @@ public class Repository {
         for (String file: stagedFiles) { // clear the staging area
             restrictedDelete(join(STAGING_AREA, file));
         }
+
+        if (commit.equals(getCurrentCommit())) {
+            return;
+        }
+
         for (String file: CWDFiles) { // clear the CWD
             restrictedDelete(join(CWD, file));
         }
@@ -403,15 +407,26 @@ public class Repository {
     }
 
     public static void branch(String branchName) {
-
+        File branch = join(REFS, branchName);
+        if (branch.exists()) {
+            exceptionBreak("A branch with that name already exists.");
+        }
+        writeContents(branch, readContentsAsString(join(REFS, readContentsAsString(HEAD))));
     }
 
     public static void rm_branch(String branchName) {
-
+        if (readContentsAsString(HEAD).equals(branchName)) {
+            exceptionBreak("Cannot remove the current branch.");
+        }
+        File branch = join(REFS, branchName);
+        if (!branch.exists()) {
+            exceptionBreak("A branch with that name does not exist.");
+        }
+        restrictedDelete(branch);
     }
 
     public static void reset(String commitId) {
-
+        checkoutCommit(commitId);
     }
 
     public static void merge(String branchName) {
