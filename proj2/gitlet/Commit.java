@@ -32,40 +32,39 @@ public class Commit implements Serializable {
 
     /* TODO: fill in the rest of this class. */
     public boolean haveSameFile(String hashcode) {
-        return blobs.containsKey(hashcode);
+        return false;
     }
 
     public HashMap<String, String> getBlobs() {
-        return blobs;
+        return null;
     }
 
     public String getBlob(String fileName) {
-        return blobs.getOrDefault(fileName, null);
+        return null;
     }
 
     public boolean isMergeCommit() {
-        return parents.size() == 2;
+        return false;
     }
 
     public boolean isInitCommit() {
-        return parents.isEmpty();
+        return false;
     }
 
     public String getParent(int i) {
-        assert i < parents.size() && i >= 0;
-        return parents.get(i);
+        return null;
     }
 
     public Date getDate() {
-        return timeStamp;
+        return null;
     }
 
     public String getMessage() {
-        return message;
+        return null;
     }
 
     public ArrayList<String> getParents() {
-        return parents;
+        return null;
     }
 
 
@@ -78,15 +77,5 @@ public class Commit implements Serializable {
      * @param b sha1 code of the files in the commit
      */
     Commit(Date tStamp, String msg, String p1, String p2, HashMap<String, String> b) {
-        timeStamp = tStamp;
-        message = msg;
-        parents = new ArrayList<String>();
-        if (p1 != null) {
-            parents.add(p1);
-            if (p2 != null) {
-                parents.add(p2);
-            }
-        }
-        blobs = b;
     }
 }
