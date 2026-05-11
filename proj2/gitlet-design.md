@@ -2,26 +2,6 @@
 
 **Name**: PhainonYU2367
 
-## .gitlet Architecture
-```
-- .gitlet
-|- HEAD
-|- refs
-|   |- branches
-|         |- master
-|- commits
-|    |- sdkfjl..
-|- blobs // hashmap-like data structures
-|    |- 00
-|    |  |- dkfj...
-|    |- 0a
-|- staged // directly stores all the added files into this directory
-|    |- file1.txt
-|    |- file2.txt
-|- remove
-|    |- file0.txt
-```
-
 ## Classes and Data Structures
 
 ### Commit
@@ -48,5 +28,49 @@
 
 ## Algorithms
 
+### init
+
+### add
+
+### commit
+
+### status
+
+### log
+
+### global_log
+
+### branch
+
+### checkout
+
+### rm
+
+### rm-branch
+
+### find
+
+### reset
+
+### merge 
+
 ## Persistence
 
+### Directory Structure
+```
+.gitlet
+ | - staging_area
+ |       |- wug.txt
+ |       |- notwug.txt
+ | - commits
+ |       | - 00
+ |            |- a291kdf
+ | - blobs
+ |     | - 00
+ |          |- dskfj019
+ | - remove
+ |      | - wug2.txt
+ | - HEAD
+ | - refs
+ |    | - master
+```
