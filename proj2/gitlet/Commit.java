@@ -77,8 +77,6 @@ public class Commit implements Serializable {
         // Concatenating message
         log.append(message).append("\n");
 
-        // end newline
-        log.append("\n");
         return log.toString();
     }
 
@@ -88,6 +86,10 @@ public class Commit implements Serializable {
 
     public String getParent() {
         return parents.get(0);
+    }
+
+    public String getMessage() {
+        return message;
     }
 
 

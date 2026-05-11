@@ -217,8 +217,8 @@ public class Repository {
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static void globalLog() {
-        @SuppressWarnings("unchecked")
         HashSet<String> globalCommit = readObject(GLOBAL_COMMIT, HashSet.class);
         if (globalCommit != null) {
             for (String commitId: globalCommit) {
@@ -227,10 +227,91 @@ public class Repository {
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static void find(String msg) {
+        HashSet<String> globalCommit = readObject(GLOBAL_COMMIT, HashSet.class);
+        if (globalCommit != null) {
+            for (String commitId: globalCommit) {
+                if (readCommit(commitId).getMessage().equals(msg)) {
+                    System.out.println(commitId);
+                }
+            }
+        }
     }
 
+    @SuppressWarnings("unchecked")
     public static void status() {
+        // print the branches
+        System.out.println("=== Branches ===");
+        List<String> branches = plainFilenamesIn(REFS);
+        String currentBranch = readContentsAsString(HEAD);
+        if (branches != null) {
+            for (String branch : branches) {
+                if (branch.equals(currentBranch)) {
+                    System.out.println('*' + branch);
+                } else {
+                    System.out.println(branch);
+                }
+            }
+        }
+        System.out.println();
+
+        // print the staged files
+        System.out.println("=== Staged Files ===");
+        List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        if (stagedFiles != null) {
+            for (String file: stagedFiles) {
+                System.out.println(file);
+            }
+        }
+        System.out.println();
+
+        // print the removed files
+        System.out.println("=== Removed Files ===");
+        HashSet<String> removeFiles;
+        if (!REMOVE.exists() || REMOVE.length() == 0) {
+            removeFiles = new HashSet<>();
+        } else {
+            removeFiles = (HashSet<String>) readObject(REMOVE, HashSet.class);
+        }
+        for (String file: removeFiles) {
+            System.out.println(file);
+        }
+        System.out.println();
+
+        // print the modifications
+        System.out.println("=== Modifications Not Staged For Commit ===");
+        TreeMap<String, String> blobs = getCurrentCommit().getBlobs();
+        List<String> files = plainFilenamesIn(CWD);
+        if (files != null) {
+            files = new ArrayList<>(files);
+        }
+        if (stagedFiles != null) {
+            for (String file: stagedFiles) {
+                if (join(CWD, file).exists()) {
+                    if (!sha1(readContents(join(CWD, file))).equals(sha1(readContents(join(STAGING_AREA, file))))) {
+                        System.out.println(file + "(modified)");
+                    }
+                    if (files != null) {
+                        files.remove(file);
+                    }
+                } else {
+                    System.out.println(file + "(deleted)");
+                }
+            }
+        }
+        System.out.println();
+
+        // print the untracked files
+        System.out.println("=== Untracked Files ===");
+        if (files != null) {
+            for (String file: files) {
+                if (!join(STAGING_AREA, file).exists() && (blobs == null || !blobs.containsKey(file))) {
+                    System.out.println(file);
+                }
+            }
+        }
+        System.out.println();
     }
 
     public static void checkout(int mode, String[] args) {
