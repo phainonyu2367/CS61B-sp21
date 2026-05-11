@@ -47,30 +47,6 @@ public class Repository {
     public static void checkInit() {
     }
 
-    private static void exceptionBreak(String message) {
-    }
-
-    private static Commit getCurrentCommit() {
-        return null;
-    }
-
-    private static Commit getCommit(String sha1Code) {
-        return null;
-    }
-
-    /**
-     * helper method that copy the files to the dir correspond to their sha1 code
-     * @param dir directory, COMMITS or BLOBS
-     * @param sha1Code sha1-code of the file
-     * @param contents contents of the file, commit object or file-content
-     */
-    private static void cpFile(File dir, String sha1Code, File contents) {
-    }
-
-    private static File getBlob(String sha1code) {
-        return null;
-    }
-
     public static void init() throws GitletException, IOException {
     }
 
@@ -97,16 +73,6 @@ public class Repository {
     }
 
     public static void status() {
-    }
-
-    private static boolean untrackedFilesExist() {
-        return false;
-    }
-
-    private static void checkoutCommit(String commitId) {
-    }
-
-    private static void checkoutFile(Commit commit, String fileName) {
     }
 
     public static void checkout(int mode, String[] args) {
