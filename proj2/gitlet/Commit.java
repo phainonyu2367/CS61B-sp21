@@ -1,38 +1,37 @@
 package gitlet;
 
-// TODO: any imports you need here
 import java.util.ArrayList;
 import java.util.TreeMap;
 import java.util.Map.*;
 import java.io.Serializable;
-import java.util.Date; // TODO: You'll likely use this in this class
+import java.util.Date;
 import java.util.Formatter;
 import java.util.Locale;
 
 /** Represents a gitlet commit object.
- *  TODO: It's a good idea to give a description here of what else this Class
- *  does at a high level.
+ *  this represents the commit objects, it organizes the information of
+ *  the commits and offer helpful methods for the Repository class to
+ *  store and print log for the commits.
  *
  *  @author PhainonYU2367
  */
 public class Commit implements Serializable {
-    /**
-     * TODO: add instance variables here.
-     *
-     * List all instance variables of the Commit class here with a useful
-     * comment above them describing what that variable represents and how that
-     * variable is used. We've provided one example for `message`.
-     */
-    private Date date;
+    /** The timeStamp the commit was allocated*/
+    private final Date date;
 
-    private ArrayList<String> parents;
+    /** The commitId of the parents, null if it don't have that parent*/
+    private final ArrayList<String> parents;
 
-    private TreeMap<String, String> blobs;
+    /** Map of the blobs' name and sha1 code in this commit*/
+    private final TreeMap<String, String> blobs;
 
     /** The message of this Commit. */
-    private String message;
+    private final String message;
 
-    /* TODO: fill in the rest of this class. */
+    /**
+     * The util method that turns the information of the commit to unique sha1 code
+     * @return unique sha1 code of the commit
+     */
     public String sha1() {
         StringBuilder string = new StringBuilder();
         string.append(message).append(date.toString());
@@ -49,6 +48,11 @@ public class Commit implements Serializable {
         return Utils.sha1(string.toString());
     }
 
+    /**
+     * A method that will directly return formatted log string for log method in Repository class
+     * @param commitId commitId of the commit, will be read outside the method call so won't be calculated here
+     * @return log the formatted result of the commit log
+     */
     public String log(String commitId) {
         // Initializing the String Builder
         StringBuilder log = new StringBuilder();
@@ -66,8 +70,16 @@ public class Commit implements Serializable {
         }
 
         // Concatenating date
+        Formatter formatter = new Formatter(Locale.US);
+        formatter.format("%1$ta %1$tb %1$td %1$tT %1$tY %1$tz", date);
+        log.append("Date: ").append(formatter).append("\n");
 
-        log.append()
+        // Concatenating message
+        log.append(message).append("\n");
+
+        // end newline
+        log.append("\n");
+        return log.toString();
     }
 
 
@@ -80,5 +92,11 @@ public class Commit implements Serializable {
      * @param b sha1 code of the files in the commit
      */
     Commit(Date tStamp, String msg, String p1, String p2, TreeMap<String, String> b) {
+        date = tStamp;
+        message = msg;
+        parents = new ArrayList<>(2);
+        parents.add(p1);
+        parents.add(p2);
+        blobs = b;
     }
 }
