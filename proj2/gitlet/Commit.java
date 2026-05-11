@@ -86,6 +86,10 @@ public class Commit implements Serializable {
         return blobs;
     }
 
+    public String getParent() {
+        return parents.get(0);
+    }
+
 
     /**
      *

@@ -61,7 +61,11 @@ public class Repository {
         String beg = commitId.substring(0, 2);
         String name = commitId.substring(2);
         File commit = join(join(COMMITS, beg), name);
-        return readObject(commit, Commit.class);
+        if (commit.exists()) {
+            return readObject(commit, Commit.class);
+        } else {
+            return null;
+        }
     }
 
     private static Commit getCurrentCommit() {
@@ -95,6 +99,7 @@ public class Repository {
         writeCommit(initCommitSha1, initCommit);
     }
 
+    @SuppressWarnings("unchecked")
     public static void add(String fileName) throws IOException {
         // failure case check and initialization
         File file = join(CWD, fileName);
@@ -107,9 +112,11 @@ public class Repository {
 
         // Check if is the same as in the current commit or not
         File stagedFile = join(STAGING_AREA, fileName);
-        HashSet<String> removeFiles = readObject(REMOVE, HashSet.class);
-        if (removeFiles == null) {
+        HashSet<String> removeFiles;
+        if (!REMOVE.exists() || REMOVE.length() == 0) {
             removeFiles = new HashSet<>();
+        } else {
+            removeFiles = (HashSet<String>) readObject(REMOVE, HashSet.class);
         }
         Commit currentCommit = getCurrentCommit();
         TreeMap<String, String> blobs = currentCommit.getBlobs();
@@ -126,10 +133,12 @@ public class Repository {
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static void commit(String msg) throws IOException {
         // Failure cases checks
         List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
-        if (stagedFiles == null) {
+        HashSet<String> removeFiles;
+        if ((stagedFiles == null || stagedFiles.isEmpty()) && (!REMOVE.exists() || REMOVE.length() == 0)) {
             breakWithException("No changes added to the commit.");
         }
         if (msg.isBlank()) {
@@ -138,7 +147,12 @@ public class Repository {
 
         // Update the blobs
         TreeMap<String, String> currentCommitBlobs = getCurrentCommit().getBlobs();
-        HashSet<String> removeFiles = readObject(REMOVE, HashSet.class);
+        currentCommitBlobs = (currentCommitBlobs == null) ? new TreeMap<>(): currentCommitBlobs;
+        if (!REMOVE.exists() || REMOVE.length() == 0) {
+            removeFiles = new HashSet<>();
+        } else {
+            removeFiles = (HashSet<String>) readObject(REMOVE, HashSet.class);
+        }
         if (removeFiles != null) {
             for (String file: removeFiles) {
                 currentCommitBlobs.remove(file);
@@ -160,13 +174,20 @@ public class Repository {
         writeObject(GLOBAL_COMMIT, commitSet);
         writeCommit(commitId, commit);
         writeContents(join(REFS, readContentsAsString(HEAD)), commitId);
+        REMOVE.delete();
+
+        // clear the staging area
+        for (String file: stagedFiles) {
+            join(STAGING_AREA, file).delete();
+        }
     }
 
+    @SuppressWarnings("unchecked")
     public static void rm(String file) throws IOException {
         // Checks the failure cases
         File stagedFile = join(STAGING_AREA, file);
         TreeMap<String, String> currentCommitBlobs = getCurrentCommit().getBlobs();
-        boolean inCurrentCommit = currentCommitBlobs.containsKey(file);
+        boolean inCurrentCommit = currentCommitBlobs != null && currentCommitBlobs.containsKey(file);
         if (!stagedFile.exists() && !inCurrentCommit) {
             breakWithException("No reason to remove the file.");
         }
@@ -176,9 +197,11 @@ public class Repository {
             stagedFile.delete();
         }
         if (inCurrentCommit) {
-            HashSet<String> removeFiles = readObject(REMOVE, HashSet.class);
-            if (removeFiles == null) {
+            HashSet<String> removeFiles;
+            if (!REMOVE.exists() || REMOVE.length() == 0) {
                 removeFiles = new HashSet<>();
+            } else {
+                removeFiles = (HashSet<String>) readObject(REMOVE, HashSet.class);
             }
             removeFiles.add(file);
             writeObject(REMOVE, removeFiles);
@@ -187,9 +210,21 @@ public class Repository {
     }
 
     public static void log() {
+        String currentCommitId = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
+        while (currentCommitId != null) {
+            System.out.print(readCommit(currentCommitId).log(currentCommitId));
+            currentCommitId = readCommit(currentCommitId).getParent();
+        }
     }
 
     public static void globalLog() {
+        @SuppressWarnings("unchecked")
+        HashSet<String> globalCommit = readObject(GLOBAL_COMMIT, HashSet.class);
+        if (globalCommit != null) {
+            for (String commitId: globalCommit) {
+                System.out.println(readCommit(commitId).log(commitId));
+            }
+        }
     }
 
     public static void find(String msg) {
