@@ -82,6 +82,10 @@ public class Commit implements Serializable {
         return log.toString();
     }
 
+    public TreeMap<String, String> getBlobs() {
+        return blobs;
+    }
+
 
     /**
      *

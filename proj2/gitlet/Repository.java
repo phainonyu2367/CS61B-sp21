@@ -3,7 +3,6 @@ package gitlet;
 import java.io.File;
 import static gitlet.Utils.*;
 
-// TODO: any imports you need here
 import java.io.IOException;
 import java.util.*;
 
@@ -14,14 +13,6 @@ import java.util.*;
  *  @author PhainonYU2367
  */
 public class Repository {
-    /**
-     *
-     *
-     * List all instance variables of the Repository class here with a useful
-     * comment above them describing what that variable represents and how that
-     * variable is used. We've provided two examples for you.
-     */
-
     /** The current working directory. */
     public static final File CWD = new File(System.getProperty("user.dir"));
     /** The .gitlet directory. */
@@ -73,6 +64,11 @@ public class Repository {
         return readObject(commit, Commit.class);
     }
 
+    private static Commit getCurrentCommit() {
+        String commitId = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
+        return readCommit(commitId);
+    }
+
     public static void init() throws IOException {
         if (GITLET_DIR.exists()) {
             breakWithException("A Gitlet version-control system already exists in the current directory.");
@@ -99,17 +95,95 @@ public class Repository {
         writeCommit(initCommitSha1, initCommit);
     }
 
-    public static void add(String fileName) throws GitletException, IOException {
+    public static void add(String fileName) throws IOException {
+        // failure case check and initialization
+        File file = join(CWD, fileName);
+        if (!file.exists()) {
+            breakWithException("File does not exist.");
+        }
+        if (!STAGING_AREA.exists()) {
+            STAGING_AREA.mkdir();
+        }
+
+        // Check if is the same as in the current commit or not
+        File stagedFile = join(STAGING_AREA, fileName);
+        HashSet<String> removeFiles = readObject(REMOVE, HashSet.class);
+        if (removeFiles == null) {
+            removeFiles = new HashSet<>();
+        }
+        Commit currentCommit = getCurrentCommit();
+        TreeMap<String, String> blobs = currentCommit.getBlobs();
+        if (blobs != null && blobs.containsKey(fileName) && blobs.get(fileName).equals(sha1(readContents(file)))) {
+            if (stagedFile.exists()) {
+                stagedFile.delete();
+            }
+        } else {
+            writeContents(stagedFile, readContents(file));
+        }
+
+        if (removeFiles != null && removeFiles.contains(fileName)) {
+            writeContents(REMOVE, removeFiles.remove(fileName));
+        }
     }
 
-    public static void commit(String msg) {
+    public static void commit(String msg) throws IOException {
+        // Failure cases checks
+        List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        if (stagedFiles == null) {
+            breakWithException("No changes added to the commit.");
+        }
+        if (msg.isBlank()) {
+            breakWithException("Please enter a commit message.");
+        }
+
+        // Update the blobs
+        TreeMap<String, String> currentCommitBlobs = getCurrentCommit().getBlobs();
+        HashSet<String> removeFiles = readObject(REMOVE, HashSet.class);
+        if (removeFiles != null) {
+            for (String file: removeFiles) {
+                currentCommitBlobs.remove(file);
+            }
+        }
+        for (String file: stagedFiles) {
+            currentCommitBlobs.put(file, sha1(readContents(join(STAGING_AREA, file))));
+        }
+
+        // Instantiate the commit
+        String parentId = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
+        Date date = new Date();
+        Commit commit = new Commit(date, msg, parentId, null, currentCommitBlobs);
+
+        // Update HEAD, COMMIT, and GLOBAL_COMMIT
+        HashSet<String> commitSet = readObject(GLOBAL_COMMIT, HashSet.class);
+        String commitId = commit.sha1();
+        commitSet.add(commitId);
+        writeObject(GLOBAL_COMMIT, commitSet);
+        writeCommit(commitId, commit);
+        writeContents(join(REFS, readContentsAsString(HEAD)), commitId);
     }
 
     public static void rm(String file) throws IOException {
-    }
+        // Checks the failure cases
+        File stagedFile = join(STAGING_AREA, file);
+        TreeMap<String, String> currentCommitBlobs = getCurrentCommit().getBlobs();
+        boolean inCurrentCommit = currentCommitBlobs.containsKey(file);
+        if (!stagedFile.exists() && !inCurrentCommit) {
+            breakWithException("No reason to remove the file.");
+        }
 
-    private static String printCommitLog(String commitSha1) {
-        return null;
+        // update the staging area, and checks the current commit to see if needed to update CWD and REMOVE
+        if (stagedFile.exists()) {
+            stagedFile.delete();
+        }
+        if (inCurrentCommit) {
+            HashSet<String> removeFiles = readObject(REMOVE, HashSet.class);
+            if (removeFiles == null) {
+                removeFiles = new HashSet<>();
+            }
+            removeFiles.add(file);
+            writeObject(REMOVE, removeFiles);
+            restrictedDelete(join(CWD, file));
+        }
     }
 
     public static void log() {
