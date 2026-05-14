@@ -315,12 +315,27 @@ public class Repository {
     }
 
     public static void checkout(int mode, String[] args) {
+
     }
 
     public static void branch(String branchName) {
+        File branch = join(REFS, branchName);
+        if (branch.exists()) {
+            breakWithException("A branch with that name already exists.");
+        }
+        String currentCommitId = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
+        writeContents(branch, currentCommitId);
     }
 
     public static void rm_branch(String branchName) {
+        File branch = join(REFS, branchName);
+        if (!branch.exists()) {
+            breakWithException("A branch with that name does not exist.");
+        }
+        if (branchName.equals(readContentsAsString(HEAD))) {
+            breakWithException("Cannot remove the current branch.");
+        }
+        branch.delete();
     }
 
     public static void reset(String commitId) {
