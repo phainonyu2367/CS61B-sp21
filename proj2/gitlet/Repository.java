@@ -60,12 +60,26 @@ public class Repository {
     private static Commit readCommit(String commitId) {
         String beg = commitId.substring(0, 2);
         String name = commitId.substring(2);
-        File commit = join(join(COMMITS, beg), name);
-        if (commit.exists()) {
-            return readObject(commit, Commit.class);
+        if (commitId.length() == 40) {
+            File commit = join(join(COMMITS, beg), name);
+            if (commit.exists()) {
+                return readObject(commit, Commit.class);
+            } else {
+                return null;
+            }
         } else {
-            return null;
+            List<String> commits = plainFilenamesIn(join(REFS, beg));
+            if (commits == null) {
+                return null;
+            } else {
+                for (String commit: commits) {
+                    if (name.equals(commit.substring(name.length()))) {
+                        return readObject(join(join(REFS, beg), commit), Commit.class);
+                    }
+                }
+            }
         }
+        return null;
     }
 
     private static Commit getCurrentCommit() {
@@ -239,6 +253,21 @@ public class Repository {
         }
     }
 
+    private static LinkedList<String> getUntrackedFiles() {
+        LinkedList<String> untrackedFiles = new LinkedList<>();
+        Commit currentCommit = getCurrentCommit();
+        TreeMap<String, String> blobs = currentCommit.getBlobs();
+        List<String> files = plainFilenamesIn(CWD);
+        if (files != null) {
+            for (String file: files) {
+                if (!join(STAGING_AREA, file).exists() && (blobs == null || !blobs.containsKey(file))) {
+                    untrackedFiles.add(file);
+                }
+            }
+        }
+        return untrackedFiles;
+    }
+
     @SuppressWarnings("unchecked")
     public static void status() {
         // print the branches
@@ -304,17 +333,43 @@ public class Repository {
 
         // print the untracked files
         System.out.println("=== Untracked Files ===");
-        if (files != null) {
-            for (String file: files) {
-                if (!join(STAGING_AREA, file).exists() && (blobs == null || !blobs.containsKey(file))) {
-                    System.out.println(file);
-                }
-            }
+        LinkedList<String> untrackedFile = getUntrackedFiles();
+        for (String file: untrackedFile) {
+            System.out.println(file);
         }
         System.out.println();
     }
 
+    private static boolean checkoutCommit(String commitId) {
+        Commit commit = readCommit(commitId);
+        if (commit == null) {
+            return false;
+        }
+        TreeMap<String, String> currentBlobs = getCurrentCommit().getBlobs();
+        TreeMap<String, String> blobs = commit.getBlobs();
+        LinkedList<String> untrackedFiles = getUntrackedFiles();
+        if (!untrackedFiles.isEmpty()) {
+            breakWithException("There is an untracked file in the way; delete it, or add and commit it first.");
+        }
+        List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        for (String file: stagedFiles) {
+            if (!currentBlobs.containsKey(file)) {
+                breakWithException("There is an untracked file in the way; delete it, or add and commit it first.");
+            }
+        }
+
+    }
+
     public static void checkout(int mode, String[] args) {
+        switch (mode) {
+            case 1:
+                if (args[1].equals(readContentsAsString(join(REFS, readContentsAsString(HEAD))))) {
+                    breakWithException("No need to checkout the current branch.");
+                }
+                if (!checkoutCommit(args[1])) {
+                    breakWithException("No such branch exists.");
+                }
+        }
 
     }
 
