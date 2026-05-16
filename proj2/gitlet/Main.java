@@ -10,6 +10,7 @@ public class Main {
     private static void printIncorrectOperands(int expected, int actual) {
         if (expected != actual) {
             System.out.println("Incorrect operands.");
+            System.exit(0);
         }
     }
 
@@ -57,6 +58,10 @@ public class Main {
                     break;
                 case "checkout":
                     if (args.length <= 2 || args.length > 4) {
+                        System.out.println("Incorrect operands.");
+                        System.exit(0);
+                    }
+                    if ((args.length == 3 && !args[1].equals("--")) || (args.length == 4 && !args[2].equals("--")) {
                         System.out.println("Incorrect operands.");
                         System.exit(0);
                     }

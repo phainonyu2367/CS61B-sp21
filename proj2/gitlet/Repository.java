@@ -43,6 +43,24 @@ public class Repository {
         }
     }
 
+    private static void writeBlob(File file) {
+        String sha1Code = sha1(file.getName() + readContentsAsString(file));
+        String beg = sha1Code.substring(0, 2);
+        String name = sha1Code.substring(2);
+        File dir = join(BLOBS, beg);
+        File blob = join(dir, name);
+        if (!dir.exists()) {
+            dir.mkdir();
+        }
+        writeContents(blob, readContents(file));
+    }
+
+    private static File readBlob(String sha1Code) {
+        String beg = sha1Code.substring(0, 2);
+        String name = sha1Code.substring(2);
+        return join(join(BLOBS, beg), name);
+    }
+
     /** Write the commit to the corresponding path to the commitId */
     private static void writeCommit(String commitId, Commit commit) throws IOException {
         String beg = commitId.substring(0, 2);
@@ -151,8 +169,11 @@ public class Repository {
     public static void commit(String msg) throws IOException {
         // Failure cases checks
         List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
+        if (stagedFiles == null) {
+            stagedFiles = new ArrayList<>();
+        }
         HashSet<String> removeFiles;
-        if ((stagedFiles == null || stagedFiles.isEmpty()) && (!REMOVE.exists() || REMOVE.length() == 0)) {
+        if (stagedFiles.isEmpty() && (!REMOVE.exists() || REMOVE.length() == 0)) {
             breakWithException("No changes added to the commit.");
         }
         if (msg.isBlank()) {
@@ -345,30 +366,67 @@ public class Repository {
         if (commit == null) {
             return false;
         }
+
+        // common failure case handling
         TreeMap<String, String> currentBlobs = getCurrentCommit().getBlobs();
         TreeMap<String, String> blobs = commit.getBlobs();
         LinkedList<String> untrackedFiles = getUntrackedFiles();
         if (!untrackedFiles.isEmpty()) {
             breakWithException("There is an untracked file in the way; delete it, or add and commit it first.");
         }
+
+        // CWD file update
         List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
-        for (String file: stagedFiles) {
-            if (!currentBlobs.containsKey(file)) {
-                breakWithException("There is an untracked file in the way; delete it, or add and commit it first.");
+        for (String blob: blobs.keySet()) {
+            writeContents(join(CWD, blob), readContents(readBlob(blobs.get(blob))));
+        }
+        for (String blob: currentBlobs.keySet()) {
+            if (!blobs.containsKey(blob)) {
+                restrictedDelete(join(CWD, blob));
             }
         }
 
+        // clean the staging area
+        if (stagedFiles != null) {
+            for (String file: stagedFiles) {
+                join(STAGING_AREA, file).delete();
+            }
+        }
+        return true;
     }
 
     public static void checkout(int mode, String[] args) {
         switch (mode) {
             case 1:
-                if (args[1].equals(readContentsAsString(join(REFS, readContentsAsString(HEAD))))) {
+                String branch = args[1];
+                if (branch.equals(readContentsAsString(join(REFS, readContentsAsString(HEAD))))) {
                     breakWithException("No need to checkout the current branch.");
                 }
-                if (!checkoutCommit(args[1])) {
+                if (!checkoutCommit(branch)) {
                     breakWithException("No such branch exists.");
                 }
+                writeContents(HEAD, branch);
+                break;
+            case 2:
+                String file = args[2];
+                TreeMap<String, String> blobs = getCurrentCommit().getBlobs();
+                if (!blobs.containsKey(file)) {
+                    breakWithException("File does not exist in that commit.");
+                }
+                writeContents(join(CWD, file), readContents(readBlob(blobs.get(file))));
+                break;
+            case 3:
+                String commitId = args[1];
+                file = args[3];
+                Commit commit = readCommit(commitId);
+                if (commit == null) {
+                    breakWithException("No commit with that id exists.");
+                }
+                blobs = commit.getBlobs();
+                if (!blobs.containsKey(file)) {
+                    breakWithException("File does not exist in that commit. ");
+                }
+                writeContents(join(CWD, file), readContents(readBlob(blobs.get(file))));
         }
 
     }
