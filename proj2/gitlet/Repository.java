@@ -76,6 +76,10 @@ public class Repository {
 
     /** Read the commit according to the commitId, will not check whether commitId is correct or not.*/
     private static Commit readCommit(String commitId) {
+        if (commitId.length() <= 2) {
+            return null;
+        }
+
         String beg = commitId.substring(0, 2);
         String name = commitId.substring(2);
         if (commitId.length() == 40) {
@@ -452,6 +456,21 @@ public class Repository {
     }
 
     public static void reset(String commitId) {
+        // update CWD
+        if (!checkoutCommit(commitId)) {
+            breakWithException("No commit with that id exists.");
+        }
+
+        // update current branch
+        String beg = commitId.substring(0, 2);
+        String name = commitId.substring(2);
+        File dir = join(COMMITS, beg);
+        List<String> commits = plainFilenamesIn(dir);
+        for (String commit: commits) {
+            if (commit.substring(0, name.length()).equals(name)) {
+                writeContents(join(REFS, readContentsAsString(HEAD)), beg + commit);
+            }
+        }
     }
 
     public static void merge(String branchName) {
