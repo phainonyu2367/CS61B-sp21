@@ -76,6 +76,7 @@ public class Commit implements Serializable {
 
         // Concatenating message
         log.append(message).append("\n");
+        log.append("\n");
 
         return log.toString();
     }

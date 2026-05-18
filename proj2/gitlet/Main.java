@@ -61,7 +61,7 @@ public class Main {
                         System.out.println("Incorrect operands.");
                         System.exit(0);
                     }
-                    if ((args.length == 3 && !args[1].equals("--")) || (args.length == 4 && !args[2].equals("--")) {
+                    if ((args.length == 3 && !args[1].equals("--")) || (args.length == 4 && !args[2].equals("--"))) {
                         System.out.println("Incorrect operands.");
                         System.exit(0);
                     }
