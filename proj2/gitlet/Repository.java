@@ -170,7 +170,7 @@ public class Repository {
     }
 
     @SuppressWarnings("unchecked")
-    public static void commit(String msg) throws IOException {
+    public static void commit(String msg, String mergeParent) throws IOException {
         // Failure cases checks
         List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
         if (stagedFiles == null) {
@@ -205,7 +205,7 @@ public class Repository {
         // Instantiate the commit
         String parentId = readContentsAsString(join(REFS, readContentsAsString(HEAD)));
         Date date = new Date();
-        Commit commit = new Commit(date, msg, parentId, null, currentCommitBlobs);
+        Commit commit = new Commit(date, msg, parentId, mergeParent, currentCommitBlobs);
 
         // Update HEAD, COMMIT, and GLOBAL_COMMIT
         HashSet<String> commitSet = readObject(GLOBAL_COMMIT, HashSet.class);
@@ -404,10 +404,10 @@ public class Repository {
         switch (mode) {
             case 1:
                 String branch = args[1];
-                if (branch.equals(readContentsAsString(join(REFS, readContentsAsString(HEAD))))) {
+                if (branch.equals(readContentsAsString(HEAD))) {
                     breakWithException("No need to checkout the current branch.");
                 }
-                if (!checkoutCommit(branch)) {
+                if (!checkoutCommit(readContentsAsString(join(REFS, branch)))) {
                     breakWithException("No such branch exists.");
                 }
                 writeContents(HEAD, branch);
@@ -497,7 +497,8 @@ public class Repository {
 
 
     @SuppressWarnings("unchecked")
-    public static void merge(String branchName) {
+    public static void merge(String branchName) throws IOException {
+        boolean merged = false;
         // failure case handling
         List<String> stagedFiles = plainFilenamesIn(STAGING_AREA);
         HashSet<String> removeFiles;
@@ -506,7 +507,7 @@ public class Repository {
         } else {
             removeFiles = (HashSet<String>) readObject(REMOVE, HashSet.class);
         }
-        if (stagedFiles != null || !removeFiles.isEmpty()) {
+        if (stagedFiles != null && !stagedFiles.isEmpty() || !removeFiles.isEmpty()) {
             breakWithException("You have uncommitted changes.");
         }
         File branch = join(REFS, branchName);
@@ -555,7 +556,7 @@ public class Repository {
             File tmp;
             String currentBlob, targetBlob, splitBlob;
             byte[] contents;
-            for (String file: targetBlobs.keySet()) {
+            for (String file : targetBlobs.keySet()) {
                 if (!splitBlobs.containsKey(file)) { // the file is new in the target branch
                     if (!currentBlobs.containsKey(file)) { // removed in the current branch
                         tmp = join(CWD, file);
@@ -570,6 +571,7 @@ public class Repository {
                             currentBlob = currentBlobs.get(file);
                             targetBlob = targetBlobs.get(file);
                             conflictCreate(file, readBlob(currentBlob), readBlob(targetBlob));
+                            merged = true;
                         }
                     }
                 } else {
@@ -589,8 +591,10 @@ public class Repository {
                             if (!targetBlob.equals(currentBlob)) {
                                 if (currentBlob == null) {
                                     conflictCreate(file, null, readBlob(targetBlob));
+                                    merged = true;
                                 } else {
                                     conflictCreate(file, readBlob(currentBlob), readBlob(targetBlob));
+                                    merged = true;
                                 }
                             }
                         }
@@ -599,7 +603,7 @@ public class Repository {
             }
 
             // handle removed from target branch but not in current branch cases.
-            for (String file: splitBlobs.keySet()) {
+            for (String file : splitBlobs.keySet()) {
                 splitBlob = splitBlobs.get(file);
                 currentBlob = currentBlobs.get(file);
                 if (!targetBlobs.containsKey(file)) {
@@ -607,8 +611,14 @@ public class Repository {
                         rm(file);
                     } else {
                         conflictCreate(file, readBlob(currentBlob), null);
+                        merged = true;
                     }
                 }
+            }
+
+            commit("Merged " + branchName + "into" + readContentsAsString(HEAD), readContentsAsString(join(REFS, branchName)));
+            if (merged) {
+                System.out.println("Encountered a merge conflict.");
             }
         }
     }

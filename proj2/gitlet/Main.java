@@ -8,6 +8,7 @@ import java.io.IOException;
 public class Main {
 
     private static void printIncorrectOperands(int expected, int actual) {
+        Repository.checkInit();
         if (expected != actual) {
             System.out.println("Incorrect operands.");
             System.exit(0);
@@ -18,7 +19,7 @@ public class Main {
      *  <COMMAND> <OPERAND1> <OPERAND2> ... 
      */
     public static void main(String[] args) throws IOException {
-        if (args == null) {
+        if (args.length == 0) {
             Utils.message("Please enter a command.");
             System.exit(0);
         }
@@ -26,7 +27,6 @@ public class Main {
         if (firstArg.equals("init")) {
             Repository.init();
         } else {
-            Repository.checkInit();
             switch(firstArg) {
                 case "add":
                     printIncorrectOperands(2, args.length);
@@ -34,7 +34,7 @@ public class Main {
                     break;
                 case "commit":
                     printIncorrectOperands(2, args.length);
-                    Repository.commit(args[1]);
+                    Repository.commit(args[1], null);
                     break;
                 case "rm":
                     printIncorrectOperands(2, args.length);
@@ -57,7 +57,7 @@ public class Main {
                     Repository.status();
                     break;
                 case "checkout":
-                    if (args.length <= 2 || args.length > 4) {
+                    if (args.length < 2 || args.length > 4) {
                         System.out.println("Incorrect operands.");
                         System.exit(0);
                     }
