@@ -50,7 +50,7 @@ public class Commit implements Serializable {
 
     /**
      * A method that will directly return formatted log string for log method in Repository class
-     * @param commitId commitId of the commit, will be read outside the method call so won't be calculated here
+     * @param commitId commitId of the commit
      * @return log the formatted result of the commit log
      */
     public String log(String commitId) {
@@ -64,8 +64,8 @@ public class Commit implements Serializable {
         // check if this is a merge commit and add parents id
         if (parents.get(0) != null && parents.get(1) != null) {
             log.append("Merge: ");
-            log.append(parents.get(0), 0, 6).append(" ");
-            log.append(parents.get(1), 0, 6).append(" ");
+            log.append(parents.get(0), 0, 7).append(" ");
+            log.append(parents.get(1), 0, 7).append(" ");
             log.append("\n");
         }
 
@@ -90,6 +90,10 @@ public class Commit implements Serializable {
 
     public String getParent() {
         return parents.get(0);
+    }
+
+    public String getMergeParent() {
+        return parents.get(1);
     }
 
     public String getMessage() {
