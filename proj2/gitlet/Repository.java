@@ -90,13 +90,13 @@ public class Repository {
                 return null;
             }
         } else {
-            List<String> commits = plainFilenamesIn(join(REFS, beg));
+            List<String> commits = plainFilenamesIn(join(COMMITS, beg));
             if (commits == null) {
                 return null;
             } else {
                 for (String commit: commits) {
-                    if (name.equals(commit.substring(name.length()))) {
-                        return readObject(join(join(REFS, beg), commit), Commit.class);
+                    if (commit.startsWith(name)) {
+                        return readObject(join(join(COMMITS, beg), commit), Commit.class);
                     }
                 }
             }
@@ -156,6 +156,7 @@ public class Repository {
         }
         Commit currentCommit = getCurrentCommit();
         TreeMap<String, String> blobs = currentCommit.getBlobs();
+//        System.out.println(blobs.get(fileName).equals(sha1(readContents(file))));
         if (blobs != null && blobs.containsKey(fileName) && blobs.get(fileName).equals(sha1(readContents(file)))) {
             if (stagedFile.exists()) {
                 stagedFile.delete();
@@ -165,7 +166,8 @@ public class Repository {
         }
 
         if (removeFiles != null && removeFiles.contains(fileName)) {
-            writeContents(REMOVE, removeFiles.remove(fileName));
+            removeFiles.remove(fileName);
+            writeObject(REMOVE, removeFiles);
         }
     }
 
@@ -176,17 +178,16 @@ public class Repository {
         if (stagedFiles == null) {
             stagedFiles = new ArrayList<>();
         }
+        if (msg.isBlank()) {
+            breakWithException("Please enter a commit message.");
+        }
         HashSet<String> removeFiles;
         if (stagedFiles.isEmpty() && (!REMOVE.exists() || REMOVE.length() == 0)) {
             breakWithException("No changes added to the commit.");
         }
-        if (msg.isBlank()) {
-            breakWithException("Please enter a commit message.");
-        }
 
         // Update the blobs
-        TreeMap<String, String> currentCommitBlobs = getCurrentCommit().getBlobs();
-        currentCommitBlobs = (currentCommitBlobs == null) ? new TreeMap<>(): currentCommitBlobs;
+        TreeMap<String, String> currentCommitBlobs = new TreeMap<>(getCurrentCommit().getBlobs());
         if (!REMOVE.exists() || REMOVE.length() == 0) {
             removeFiles = new HashSet<>();
         } else {
@@ -269,13 +270,18 @@ public class Repository {
 
     @SuppressWarnings("unchecked")
     public static void find(String msg) {
+        boolean found = false;
         HashSet<String> globalCommit = readObject(GLOBAL_COMMIT, HashSet.class);
         if (globalCommit != null) {
             for (String commitId: globalCommit) {
                 if (readCommit(commitId).getMessage().equals(msg)) {
                     System.out.println(commitId);
+                    found = true;
                 }
             }
+        }
+        if (!found) {
+            breakWithException("Found no commit with that message.");
         }
     }
 
@@ -341,17 +347,36 @@ public class Repository {
         if (files != null) {
             files = new ArrayList<>(files);
         }
+        boolean staged = false;
         if (stagedFiles != null) {
             for (String file: stagedFiles) {
                 if (join(CWD, file).exists()) {
                     if (!sha1(readContents(join(CWD, file))).equals(sha1(readContents(join(STAGING_AREA, file))))) {
                         System.out.println(file + "(modified)");
+                    } else {
+                        staged = true;
                     }
                     if (files != null) {
                         files.remove(file);
                     }
                 } else {
                     System.out.println(file + "(deleted)");
+                }
+            }
+        }
+        if (!staged && blobs != null) {
+            for (String file: blobs.keySet()) {
+                if (join(CWD, file).exists()) {
+                    if (!sha1(readContents(join(CWD, file))).equals(sha1(readContents(readBlob(blobs.get(file)))))) {
+                        System.out.println(file + "(modified)");
+                    }
+                    if (files != null) {
+                        files.remove(file);
+                    }
+                } else {
+                    if (!removeFiles.contains(file)) {
+                        System.out.println(file + "(deleted)");
+                    }
                 }
             }
         }
@@ -489,6 +514,12 @@ public class Repository {
         } else {
             targetContents = readContents(targetBlob);
         }
+        if (currentContents == null) {
+            currentContents = new byte[0];
+        }
+        if (targetContents == null) {
+            targetContents = new byte[0];
+        }
         writeContents(file, "<<<<<<< HEAD\n", currentContents, "=======\n", targetContents, ">>>>>>>\n");
         // automatically stage the file
         File stagedFile = join(STAGING_AREA, name);
@@ -512,7 +543,7 @@ public class Repository {
         }
         File branch = join(REFS, branchName);
         if (!branch.exists()) {
-            breakWithException("A branch with that name does not exists.");
+            breakWithException("A branch with that name does not exist.");
         }
         if (branchName.equals(readContentsAsString(HEAD))) {
             breakWithException("Cannot merge a branch with itself.");
@@ -607,7 +638,9 @@ public class Repository {
                 splitBlob = splitBlobs.get(file);
                 currentBlob = currentBlobs.get(file);
                 if (!targetBlobs.containsKey(file)) {
-                    if (splitBlob.equals(currentBlob)) {
+                    if (currentBlob == null) {
+                        continue;
+                    } else if (splitBlob.equals(currentBlob)) {
                         rm(file);
                     } else {
                         conflictCreate(file, readBlob(currentBlob), null);
@@ -616,7 +649,9 @@ public class Repository {
                 }
             }
 
-            commit("Merged " + branchName + "into" + readContentsAsString(HEAD), readContentsAsString(join(REFS, branchName)));
+            commit("Merged " + branchName + " into "
+                    + readContentsAsString(HEAD) + ".",
+                    readContentsAsString(join(REFS, branchName)));
             if (merged) {
                 System.out.println("Encountered a merge conflict.");
             }
